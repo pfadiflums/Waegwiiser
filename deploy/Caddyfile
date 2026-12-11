@@ -1,0 +1,24 @@
+{
+	# Let's Encrypt account e-mail (expiry warnings).
+	email {$ACME_EMAIL}
+}
+
+api.st-justus.ch {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# Large enough for a photo upload (phase 3); everything else is small JSON.
+	request_body {
+		max_size 10MB
+	}
+
+	# Caddy replaces X-Forwarded-For with the real client address (it trusts no proxy), which
+	# Better Auth uses for rate limiting.
+	reverse_proxy api:3000
+}

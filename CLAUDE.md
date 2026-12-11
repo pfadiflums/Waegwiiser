@@ -2,34 +2,53 @@
 
 Guidance for Claude Code when working in this repository.
 
-Wägwiiser is the website of Pfadi St. Justus Flums. Today it is a **static Angular 22 site**
-(public pages only, no backend). A small new backend and admin area are planned; see "Target
-architecture" and `docs/plan/backend-v2.md`. The README and all UI text are in German (de-CH):
+Wägwiiser is the website of Pfadi St. Justus Flums: a static Angular 22 site (public pages)
+plus a small API (`apps/api`) with a MiData login and an admin area that is being built in
+phases; see "Target architecture" and `docs/plan/backend-v2.md`. The README and all UI text are in German (de-CH):
 keep user-facing text in German. Code, comments and commit messages are in English.
 
 ## Layout and commands
 
-npm workspaces: `apps/web` is the Angular app. Run commands from the root:
+npm workspaces: `apps/web` (Angular) and `apps/api` (Hono). Run commands from the root:
 
-- `npm start`: web dev server on http://localhost:4200
+- `npm run dev`: API (:3000) and web (:4200) together; copy `apps/api/.env.example` to
+  `apps/api/.env` first (dev login enabled). `npm start`: web only
 - `npm run build` (all apps) / `npm run build:web` (to `apps/web/dist/Waegwiiser/browser`)
 - `npm run lint`, `npm test`: all workspaces
 - `npm run format` / `npm run format:check`: Prettier over the repo (printWidth 100, single quotes)
 - `npm run images:optimize -w apps/web [files…]`: PNG/JPEG under `apps/web/public/assets/images`
   → WebP variants
-- Web tests: Karma/Jasmine. No specs yet, so `test:ci` ends in `|| true` (Karma exits 1 on an
-  empty suite). Remove it together with the first real spec.
+- Web tests: Karma/Jasmine. API tests: `node:test` (`apps/api/test`, incl. a fake MiData).
+- After changing API routes: `npm run openapi -w apps/api` then `npm run api:types -w apps/web`
+  (both outputs are committed; a test and CI check they are current).
+- After changing `apps/api/src/db/schema.ts`: `npm run db:generate -w apps/api`; commit the
+  migration in `apps/api/drizzle/` (applied on start).
+- Invite a user: `node scripts/invite.ts --midata-id … --email … --name … [--admin]` (in apps/api).
 
 CI (`.github/workflows/pr-validation.yml`) runs on PRs to `main` and `develop`: lockfile
-registry check, `npm ci`, lint, format check, tests, production build. Work happens on
+registry check, `npm ci`, lint (incl. `tsc` for the API), format check, tests, generated API
+types check, build. Work happens on
 feature branches off `develop`; `main` gets changes via PR. The tag `pre-backend-removal`
 marks the last commit that still had the old admin area and API client.
 
 ## Current state
 
+**API** (`apps/api`): `src/config.ts` validates the env (fails closed: no `NODE_ENV` means
+production), `src/auth.ts` holds the Better Auth setup, routes live in `src/routes/` and are
+mounted under `/api` in `src/app.ts` (CORS for `WEB_ORIGIN` only; mutating requests must
+carry that Origin). Endpoints so far: `GET /api/health`, `GET /api/me`, `POST /api/login`,
+`POST /api/logout`, Better Auth under `/api/auth/*`. Deployment files are in `deploy/`;
+operations in `RUNBOOK.md`.
+
 Paths below are relative to `apps/web/`.
 
-**Routes** (`src/app/app.routes.ts`): everything sits under the lazy `PublicLayout`:
+**Admin** (`src/app/feature/admin/`, lazy under `/admin`): login page and a guarded home.
+`requireSession` asks `GET /api/me` on each navigation. API calls go through `API_CLIENT`
+(`core/api/client.ts`, openapi-fetch). Admin styles are a separate `admin.css` bundle
+(attached by `loadAdminStyles`); `styles.css` excludes the admin folder via `@source not`, so
+the public CSS doesn't grow. Shared tokens are in `src/theme.css`.
+
+**Routes** (`src/app/app.routes.ts`): the public pages sit under the lazy `PublicLayout`:
 `/home`, `/stufe/:slug`, `/abteilung/{abteilungsleitung,abteilungskomitee,altpfader}`,
 `/pfadihaus`, `/impressum`, `/datenschutz`; unknown paths redirect to `/home`. Every route
 uses `loadComponent` and sets a `title`, which `AppTitleStrategy` (`core/title-strategy.ts`)

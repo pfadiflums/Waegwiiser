@@ -24,9 +24,9 @@ Wägwiiser umfasst die Startseite, die Stufen, die Abteilung, das Pfadihaus und
 die rechtlichen Seiten. Die Seitenregeln in `apps/web/src/styles.css` hängen an
 `.public-app`, dem Wurzelelement des Layouts.
 
-Den früheren Admin-Bereich (Login über MiData, Verwaltung von Stufen und
-Übungen) und den generierten API-Client gibt es nicht mehr, weil das Backend
-neu gebaut wird. Sie sind in der Git-Historie noch vorhanden.
+Dazu kommt eine kleine API (`apps/api`: Hono, SQLite, Better Auth) mit Login
+über MiData. Einloggen können sich nur eingeladene Personen. Der Admin-Bereich
+unter `/admin` wird schrittweise ausgebaut.
 
 ## Tech-Stack
 
@@ -36,6 +36,10 @@ neu gebaut wird. Sie sind in der Git-Historie noch vorhanden.
 | TypeScript   | 6.0.3   |
 | Tailwind CSS | 4.2.4   |
 | RxJS         | 7.8.2   |
+| Node.js      | 24      |
+| Hono         | 4       |
+| Better Auth  | 1.7.30  |
+| Drizzle ORM  | 0.45    |
 
 ## Erste Schritte
 
@@ -51,10 +55,15 @@ neu gebaut wird. Sie sind in der Git-Historie noch vorhanden.
 git clone https://github.com/pfadiflums/Waegwiiser.git
 cd Waegwiiser
 npm install
-npm start
+cp apps/api/.env.example apps/api/.env
+npm run dev
 ```
 
-Der Entwicklungsserver läuft danach auf http://localhost:4200.
+Danach läuft die Website auf http://localhost:4200 und die API auf
+http://localhost:3000. Der Admin-Bereich ist unter http://localhost:4200/admin erreichbar;
+lokal gibt es dort einen „Dev-Login“ ohne MiData. Nur die Website: `npm start`.
+
+Betrieb, Deployment und Backups der API beschreibt [RUNBOOK.md](RUNBOOK.md).
 
 ### Umgebungen
 
@@ -62,20 +71,21 @@ Der Entwicklungsserver läuft danach auf http://localhost:4200.
 wird sie über `fileReplacements` durch `environment.development.ts` ersetzt.
 Die Struktur beider Dateien gibt `environment.interface.ts` vor.
 
-| Feld         | Bedeutung                                    |
-| ------------ | -------------------------------------------- |
-| `production` | Schaltet das Konsolen-Banner in `main.ts` ab |
+| Feld         | Bedeutung                                         |
+| ------------ | ------------------------------------------------- |
+| `production` | Schaltet das Konsolen-Banner in `main.ts` ab      |
+| `apiUrl`     | Adresse der API (`https://api.st-justus.ch`)      |
+| `devLogin`   | Zeigt den „Dev-Login“ (nur im Entwicklungs-Build) |
 
 ## Skripte
 
-| Befehl                                                                     | Zweck |
-| -------------------------------------------------------------------------- | ----- |
-| Das Repository ist ein npm-Workspace: die Website liegt in `apps/web`. Die |
-| Befehle laufen im Hauptverzeichnis.                                        |
+Das Repository ist ein npm-Workspace: die Website liegt in `apps/web`, die API in
+`apps/api`. Die Befehle laufen im Hauptverzeichnis.
 
 | Befehl                                | Zweck                                         |
 | ------------------------------------- | --------------------------------------------- |
-| `npm start`                           | Entwicklungsserver auf Port 4200              |
+| `npm run dev`                         | Website und API zusammen starten              |
+| `npm start`                           | Nur die Website auf Port 4200                 |
 | `npm run build`                       | Production-Build aller Apps                   |
 | `npm run build:web`                   | Nur die Website, nach `apps/web/dist/`        |
 | `npm run lint`                        | ESLint über alle Apps                         |
@@ -114,6 +124,8 @@ apps/web/src/
 | `/pfadihaus`                   | Pfadihaus mit Galerie, Karte und Belegungsplan | fertig                |
 | `/impressum`                   | Impressum                                      | fertig                |
 | `/datenschutz`                 | Datenschutz                                    | fertig                |
+| `/admin/login`                 | Login mit MiData                               | fertig                |
+| `/admin`                       | Admin-Bereich (nur eingeloggt)                 | im Aufbau             |
 
 ## Design-System
 
@@ -237,8 +249,8 @@ Texten, die keine Markenfarbe tragen.
 `.github/workflows/pr-validation.yml` läuft bei jedem Pull Request auf `main`
 und `develop`. Sie prüft zuerst, dass `package-lock.json` nur auf
 registry.npmjs.org verweist, und führt dann Lint, Formatierungsprüfung, Tests und
-einen Production-Build aus. Die Tests brechen den Lauf nie ab (`test:ci` endet
-auf `|| true`), weil Karma ohne Spec-Dateien mit Exit-Code 1 endet. Entwickelt
+einen Production-Build aus. Ausserdem prüft sie, dass `openapi.json` und die daraus
+erzeugten TypeScript-Typen der Website aktuell sind. Entwickelt
 wird auf `develop`, `main` erhält die Änderungen per Pull Request.
 
 ## Mitwirkende

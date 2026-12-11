@@ -50,3 +50,8 @@ apps/api/data/
 .env
 .env.*
 !.env.example
+
+# Deployment: runtime data and backup credentials on the VPS
+deploy/data/
+deploy/data.before-restore-*/
+deploy/backup.env

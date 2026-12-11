@@ -27,9 +27,6 @@ export class Navbar {
         { path: '/abteilung/altpfader', label: 'Altpfader' },
       ],
     },
-    { path: '/photos', label: 'Bilder' },
-    { path: '/downloads', label: 'Downloads' },
-    { path: '/shop', label: 'Shop' },
     { path: '/pfadihaus', label: 'Pfadihaus' },
   ];
 

@@ -4,3 +4,7 @@ package-lock.json
 
 # Kept as is: Cloudflare config
 wrangler.jsonc
+
+# Generated from the API routes
+apps/api/openapi.json
+apps/api/drizzle/meta/

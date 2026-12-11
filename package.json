@@ -10,7 +10,7 @@
   },
   "scripts": {
     "start": "npm start -w apps/web",
-    "dev": "npm start -w apps/web",
+    "dev": "node scripts/dev.mjs",
     "build": "npm run build --workspaces --if-present",
     "build:web": "npm run build -w apps/web",
     "lint": "npm run lint --workspaces --if-present",

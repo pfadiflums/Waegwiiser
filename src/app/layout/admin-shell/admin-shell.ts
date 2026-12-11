@@ -11,21 +11,11 @@ import {
   tablerCompass,
   tablerCreditCard,
   tablerDashboard,
-  tablerDots,
   tablerDotsVertical,
-  tablerFileText,
-  tablerFolder,
   tablerHeart,
-  tablerHelp,
   tablerLogout,
-  tablerNotification,
   tablerPhoto,
-  tablerSearch,
-  tablerSettings,
-  tablerShare3,
   tablerStack2,
-  tablerTrash,
-  tablerUserCircle,
   tablerUsers,
   tablerUsersGroup,
 } from '@ng-icons/tabler-icons';
@@ -62,18 +52,8 @@ import { AuthStore } from '../../core/store/auth.store';
       tablerCompass,
       tablerBox,
       tablerPhoto,
-      tablerFileText,
-      tablerFolder,
-      tablerSettings,
-      tablerHelp,
-      tablerSearch,
-      tablerDots,
-      tablerShare3,
-      tablerTrash,
       tablerDotsVertical,
-      tablerUserCircle,
       tablerCreditCard,
-      tablerNotification,
       tablerLogout,
     }),
   ],
@@ -112,15 +92,8 @@ export class AdminShell {
   protected readonly bereiche = [
     { name: 'Übungen', route: '/admin/uebungen', icon: 'tablerCalendar'},
     { name: 'Fotos', route: '/admin/fotos', icon: 'tablerPhoto' },
-    { name: 'Dokumente', route: '/admin/dokumente', icon: 'tablerFileText' },
     { name: 'Stufen', route: '/admin/stufen', icon: 'tablerStack2' },
 
-  ];
-
-  protected readonly navSecondary = [
-    { title: 'Einstellungen', route: '/admin/settings', icon: 'tablerSettings' },
-    { title: 'Hilfe', route: '/admin/help', icon: 'tablerHelp' },
-    { title: 'Suchen', route: '/admin/search', icon: 'tablerSearch' },
   ];
 
   protected readonly userInitials = computed(() => {

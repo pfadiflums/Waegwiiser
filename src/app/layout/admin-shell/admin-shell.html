@@ -53,48 +53,6 @@
                   <ng-icon hlm [name]="item.icon"></ng-icon>
                   <span>{{ item.name }}</span>
                 </a>
-                <button hlmSidebarMenuAction [showOnHover]="true" [hlmDropdownMenuTrigger]="bereichMenu">
-                  <ng-icon hlm name="tablerDots"></ng-icon>
-                  <span class="sr-only">Mehr</span>
-                </button>
-              </li>
-            }
-            <ng-template #bereichMenu>
-              <hlm-dropdown-menu class="w-32 rounded-lg">
-                <button hlmDropdownMenuItem>
-                  <ng-icon hlm name="tablerFolder" size="sm"></ng-icon>
-                  <span>Öffnen</span>
-                </button>
-                <button hlmDropdownMenuItem>
-                  <ng-icon hlm name="tablerShare3" size="sm"></ng-icon>
-                  <span>Teilen</span>
-                </button>
-                <hlm-dropdown-menu-separator />
-                <button hlmDropdownMenuItem variant="destructive">
-                  <ng-icon hlm name="tablerTrash" size="sm"></ng-icon>
-                  <span>Löschen</span>
-                </button>
-              </hlm-dropdown-menu>
-            </ng-template>
-          </ul>
-        </div>
-      </div>
-
-      <div hlmSidebarGroup class="mt-auto">
-        <div hlmSidebarGroupContent>
-          <ul hlmSidebarMenu>
-            @for (item of navSecondary; track item.route) {
-              <li hlmSidebarMenuItem>
-                <a
-                  hlmSidebarMenuButton
-                  [routerLink]="item.route"
-                  routerLinkActive
-                  #rla="routerLinkActive"
-                  [isActive]="rla.isActive"
-                >
-                  <ng-icon hlm [name]="item.icon"></ng-icon>
-                  <span>{{ item.title }}</span>
-                </a>
               </li>
             }
           </ul>
@@ -136,17 +94,6 @@
               </div>
             </div>
           </hlm-dropdown-menu-label>
-          <hlm-dropdown-menu-separator />
-          <hlm-dropdown-menu-group>
-            <button hlmDropdownMenuItem>
-              <ng-icon hlm name="tablerUserCircle" size="sm"></ng-icon>
-              <span>Profil</span>
-            </button>
-            <button hlmDropdownMenuItem>
-              <ng-icon hlm name="tablerNotification" size="sm"></ng-icon>
-              <span>Benachrichtigungen</span>
-            </button>
-          </hlm-dropdown-menu-group>
           <hlm-dropdown-menu-separator />
           <button hlmDropdownMenuItem (click)="logout()">
             <ng-icon hlm name="tablerLogout" size="sm"></ng-icon>

@@ -142,10 +142,6 @@ und von Prettier ausgenommen.
 | `/admin/uebungen` | Übungen anlegen, bearbeiten, veröffentlichen | fertig |
 | `/admin/fotos`    | Fotos                                        | leer   |
 
-Die Sidebar verlinkt zusätzlich auf `/admin/dokumente`, `/admin/settings`,
-`/admin/help` und `/admin/search`. Für diese Pfade gibt es noch keine Routen,
-die Links laufen ins Leere.
-
 ## Design-System
 
 Alle Tokens stehen im `@theme`-Block in `src/styles.css` und sind damit als

@@ -1,12 +1,9 @@
 import { Component, inject, computed } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
 import { DomSanitizer } from '@angular/platform-browser';
+import { ResponsiveImage, imageSrc, imageSrcset } from '../../../shared/utils/responsive-image';
 
-interface GalleryImage {
-  src: string;
+interface GalleryImage extends ResponsiveImage {
   alt: string;
-  width: number;
-  height: number;
 }
 
 interface PfadihausAddress {
@@ -25,27 +22,66 @@ interface PfadihausContact {
 
 @Component({
   selector: 'app-pfadihaus',
-  imports: [NgOptimizedImage],
   templateUrl: './pfadihaus.html',
 })
 export class PfadihausComponent {
   private readonly sanitizer = inject(DomSanitizer);
 
   protected readonly heroImage: GalleryImage = {
-    src: '/assets/images/pfadihaus/hero.png',
+    src: '/assets/images/pfadihaus/hero',
+    widths: [640, 1024, 1600, 1920],
     alt: 'Aussenansicht des Pfadihauses St. Justus mit Wiese im Vordergrund',
-    width: 1264,
-    height: 641,
+    width: 2528,
+    height: 1282,
   };
 
   protected readonly galleryImages: GalleryImage[] = [
-    { src: '/assets/images/pfadihaus/gallery-1.png', alt: 'Essraum mit langen Tischreihen', width: 410, height: 273 },
-    { src: '/assets/images/pfadihaus/gallery-2.png', alt: 'Gang mit Zimmertüren', width: 410, height: 273 },
-    { src: '/assets/images/pfadihaus/gallery-3.png', alt: 'Küche mit Arbeitsfläche und Spüle', width: 410, height: 273 },
-    { src: '/assets/images/pfadihaus/gallery-4.png', alt: 'Schlafzimmer mit Stockbetten', width: 410, height: 273 },
-    { src: '/assets/images/pfadihaus/gallery-4.png', alt: 'Schlafzimmer mit Stockbetten, andere Ansicht', width: 410, height: 273 },
-    { src: '/assets/images/pfadihaus/gallery-4.png', alt: 'Weiteres Schlafzimmer mit Stockbetten', width: 410, height: 273 },
+    {
+      src: '/assets/images/pfadihaus/gallery-1',
+      widths: [640, 818],
+      alt: 'Essraum mit langen Tischreihen',
+      width: 818,
+      height: 546,
+    },
+    {
+      src: '/assets/images/pfadihaus/gallery-2',
+      widths: [640, 820],
+      alt: 'Gang mit Zimmertüren',
+      width: 820,
+      height: 546,
+    },
+    {
+      src: '/assets/images/pfadihaus/gallery-3',
+      widths: [640, 820],
+      alt: 'Küche mit Arbeitsfläche und Spüle',
+      width: 820,
+      height: 546,
+    },
+    {
+      src: '/assets/images/pfadihaus/gallery-4',
+      widths: [640, 818],
+      alt: 'Schlafzimmer mit Stockbetten',
+      width: 818,
+      height: 546,
+    },
+    {
+      src: '/assets/images/pfadihaus/gallery-4',
+      widths: [640, 818],
+      alt: 'Schlafzimmer mit Stockbetten, andere Ansicht',
+      width: 818,
+      height: 546,
+    },
+    {
+      src: '/assets/images/pfadihaus/gallery-4',
+      widths: [640, 818],
+      alt: 'Weiteres Schlafzimmer mit Stockbetten',
+      width: 818,
+      height: 546,
+    },
   ];
+
+  protected readonly imageSrc = imageSrc;
+  protected readonly imageSrcset = imageSrcset;
 
   protected readonly address: PfadihausAddress = {
     name: 'Pfadihaus St. Justus',

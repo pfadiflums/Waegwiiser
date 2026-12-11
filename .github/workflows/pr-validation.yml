@@ -17,14 +17,26 @@ jobs:
           node-version: '24'
           cache: 'npm'
 
+      # A local install through a private mirror writes its host into the lockfile,
+      # which npm ci here cannot reach. Every package must resolve from the public registry.
+      - name: Check lockfile registry
+        run: |
+          if grep -E '"resolved": "' package-lock.json | grep -vE '"resolved": "https://registry\.npmjs\.org/'; then
+            echo "::error file=package-lock.json::package-lock.json resolves packages from a registry other than registry.npmjs.org"
+            exit 1
+          fi
+
       - name: Install dependencies
         run: npm ci
 
       - name: Lint
         run: npm run lint
 
+      - name: Check formatting
+        run: npm run format:check
+
       - name: Run tests
-        run: npm run test:ci -- --watch=false --browsers=ChromeHeadless
+        run: npm run test:ci
 
       - name: Build
         run: npx ng build --configuration production

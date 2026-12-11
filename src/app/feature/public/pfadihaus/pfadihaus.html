@@ -21,24 +21,24 @@
     </div>
 
     <nav
-      class="mt-block-lg flex gap-4.5 max-md:flex-col max-md:gap-3"
+      class="mt-block-lg flex gap-4.5 md:max-lg:flex-wrap max-md:flex-col max-md:gap-3"
       aria-label="Pfadihaus Aktionen"
     >
       <a
         href="#weitere-infos"
-        class="w-94 h-18 border-[5px] border-black rounded-full flex items-center justify-center text-[24px] font-bold uppercase tracking-widest hover:bg-black hover:text-app-bg focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black transition-colors max-md:w-full max-md:h-14 max-md:text-[16px] max-md:border-[3px]"
+        class="w-94 h-18 border-[5px] border-black rounded-full flex items-center justify-center text-[24px] font-bold uppercase tracking-widest whitespace-nowrap md:max-lg:w-auto md:max-lg:h-15 md:max-lg:px-8 md:max-lg:text-[18px] lg:max-xl:text-[20px] hover:bg-black hover:text-app-bg focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black transition-colors max-md:w-full max-md:h-14 max-md:text-[16px] max-md:border-[3px]"
       >
         Weitere Infos
       </a>
       <a
         href="#reservieren"
-        class="w-94 h-18 border-[5px] border-black rounded-full flex items-center justify-center text-[24px] font-bold uppercase tracking-widest hover:bg-black hover:text-app-bg focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black transition-colors max-md:w-full max-md:h-14 max-md:text-[16px] max-md:border-[3px]"
+        class="w-94 h-18 border-[5px] border-black rounded-full flex items-center justify-center text-[24px] font-bold uppercase tracking-widest whitespace-nowrap md:max-lg:w-auto md:max-lg:h-15 md:max-lg:px-8 md:max-lg:text-[18px] lg:max-xl:text-[20px] hover:bg-black hover:text-app-bg focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black transition-colors max-md:w-full max-md:h-14 max-md:text-[16px] max-md:border-[3px]"
       >
         Jetzt reservieren
       </a>
       <a
         href="#preisliste"
-        class="w-94 h-18 border-[5px] border-black rounded-full flex items-center justify-center text-[24px] font-bold uppercase tracking-widest hover:bg-black hover:text-app-bg focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black transition-colors max-md:w-full max-md:h-14 max-md:text-[16px] max-md:border-[3px]"
+        class="w-94 h-18 border-[5px] border-black rounded-full flex items-center justify-center text-[24px] font-bold uppercase tracking-widest whitespace-nowrap md:max-lg:w-auto md:max-lg:h-15 md:max-lg:px-8 md:max-lg:text-[18px] lg:max-xl:text-[20px] hover:bg-black hover:text-app-bg focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black transition-colors max-md:w-full max-md:h-14 max-md:text-[16px] max-md:border-[3px]"
       >
         Preisliste
       </a>
@@ -47,21 +47,27 @@
 
   <section class="mt-flow-xl" aria-label="Bildergalerie Pfadihaus">
     <img
-      [ngSrc]="heroImage.src"
+      [src]="imageSrc(heroImage)"
+      [srcset]="imageSrcset(heroImage)"
+      sizes="(min-width: 96rem) 92rem, 100vw"
       [alt]="heroImage.alt"
       [width]="heroImage.width"
       [height]="heroImage.height"
-      priority
+      fetchpriority="high"
       class="w-full h-auto rounded-2xl object-cover"
     />
 
     <div class="mt-4.5 grid grid-cols-3 gap-4.5 max-md:grid-cols-2 max-md:gap-2.5">
-      @for (img of galleryImages; track img.src) {
+      @for (img of galleryImages; track $index) {
         <img
-          [ngSrc]="img.src"
+          [src]="imageSrc(img)"
+          [srcset]="imageSrcset(img)"
+          sizes="(min-width: 96rem) 30rem, (min-width: 48rem) 33vw, 50vw"
           [alt]="img.alt"
           [width]="img.width"
           [height]="img.height"
+          loading="lazy"
+          decoding="async"
           class="w-full h-auto rounded-xl object-cover"
         />
       }
@@ -93,7 +99,7 @@
 
   <section class="mt-block-xl flex flex-col gap-flow-sm">
     <h2 class="text-subheading text-pios uppercase font-extrabold tracking-widest m-0">
-      Belegungskalender
+      Belegungs&shy;kalender
     </h2>
 
     <p class="m-0 max-w-227 text-[20px] leading-6.25 max-md:text-[16px]">
@@ -101,9 +107,9 @@
       Terminen das Pfadihaus bereits reserviert ist.
     </p>
     <!-- pfadiheime.ch renders the calendar at a fixed 1200px, so it cannot
-         reflow. Below that width it scrolls inside this box rather than
-         widening the page; on phones the link below replaces it entirely. -->
-    <div class="w-full overflow-x-auto max-md:hidden">
+         reflow. From xl up it fits (or scrolls a little inside this box);
+         below xl the link replaces it, since most of it would be cut off. -->
+    <div class="w-full overflow-x-auto max-xl:hidden">
       <iframe
         title="Belegungsplan Pfadihaus St. Justus"
         src="https://pfadiheime.ch/de/cottages/63/occupancies/calendar"
@@ -117,7 +123,7 @@
       href="https://pfadiheime.ch/de/cottages/63-pfadihaus-st-justus-flums-flums"
       target="_blank"
       rel="noopener noreferrer"
-      class="hidden w-full h-14 border-[3px] border-black rounded-full items-center justify-center text-[16px] font-bold uppercase tracking-widest hover:bg-black hover:text-app-bg focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black transition-colors max-md:flex"
+      class="hidden w-full h-14 border-[3px] border-black rounded-full items-center justify-center text-[16px] font-bold uppercase tracking-widest hover:bg-black hover:text-app-bg focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black transition-colors max-xl:flex md:w-94"
     >
       Kalender öffnen
     </a>

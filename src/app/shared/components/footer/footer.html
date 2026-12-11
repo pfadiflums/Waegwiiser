@@ -1,67 +1,102 @@
 <footer class="bg-dark text-white pt-15 pb-5 font-inter **:tracking-normal tracking-normal">
-
-  <div class="container grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-10 mb-10">
-
+  <div
+    class="container grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-x-6 gap-y-10 mb-10 lg:gap-x-10"
+  >
     <div>
-      <h3 class="text-primary text-xl font-bold mb-5 tracking-normal uppercase">Pfadi St. Justus</h3>
+      <h2 class="text-primary text-xl font-bold mb-5 tracking-normal uppercase max-md:text-lg">
+        Pfadi St. Justus
+      </h2>
       <p class="text-white/80 text-base mb-1.25 tracking-normal leading-relaxed">8890 Flums</p>
       <p class="text-white/80 text-base tracking-normal leading-relaxed">Schweiz</p>
       <div class="mt-3.75">
-        <a href="https://instagram.com/pfadiflums" target="_blank" rel="noopener noreferrer"
-           class="text-white font-bold tracking-normal cursor-pointer transition-[color,transform] duration-300 inline-block hover:text-primary hover:scale-105">
+        <a
+          href="https://instagram.com/pfadiflums"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-white font-bold tracking-normal cursor-pointer transition-[color,transform] duration-300 inline-block hover:text-primary hover:scale-105"
+        >
           Instagram
         </a>
       </div>
     </div>
 
     <div>
-      <h4 class="text-primary text-xl font-bold mb-5 tracking-normal uppercase">Links</h4>
+      <h2 class="text-primary text-xl font-bold mb-5 tracking-normal uppercase max-md:text-lg">
+        Links
+      </h2>
       <ul class="list-none p-0">
         <li class="mb-2">
-          <a routerLink="/join" class="text-white/80 no-underline text-base tracking-normal transition-[color,transform] duration-300 inline-block hover:text-primary hover:translate-x-1">Mitglied werden</a>
+          <a
+            href="mailto:al&#64;pfadiflums.ch?subject=Mitglied%20werden"
+            class="text-white/80 no-underline text-base tracking-normal transition-[color,transform] duration-300 inline-block hover:text-primary hover:translate-x-1"
+            >Mitglied werden</a
+          >
         </li>
         <li class="mb-2">
-          <a routerLink="/abteilung/abteilungsleitung" class="text-white/80 no-underline text-base tracking-normal transition-[color,transform] duration-300 inline-block hover:text-primary hover:translate-x-1">Abteilung</a>
+          <a
+            routerLink="/abteilung/abteilungsleitung"
+            class="text-white/80 no-underline text-base tracking-normal transition-[color,transform] duration-300 inline-block hover:text-primary hover:translate-x-1"
+            >Abteilung</a
+          >
         </li>
         <li class="mb-2">
-          <a routerLink="/pfadihaus" class="text-white/80 no-underline text-base tracking-normal transition-[color,transform] duration-300 inline-block hover:text-primary hover:translate-x-1">Pfadihaus</a>
-        </li>
-        <li class="mb-2">
-          <a routerLink="/shop" class="text-white/80 no-underline text-base tracking-normal transition-[color,transform] duration-300 inline-block hover:text-primary hover:translate-x-1">Shop</a>
+          <a
+            routerLink="/pfadihaus"
+            class="text-white/80 no-underline text-base tracking-normal transition-[color,transform] duration-300 inline-block hover:text-primary hover:translate-x-1"
+            >Pfadihaus</a
+          >
         </li>
       </ul>
     </div>
 
     <div>
-      <h4 class="text-primary text-xl font-bold mb-5 tracking-normal uppercase">Rechtliches</h4>
+      <h2 class="text-primary text-xl font-bold mb-5 tracking-normal uppercase max-md:text-lg">
+        Rechtliches
+      </h2>
       <ul class="list-none p-0">
         <li class="mb-2">
-          <a routerLink="/impressum" class="text-white/80 no-underline text-base tracking-normal transition-[color,transform] duration-300 inline-block hover:text-primary hover:translate-x-1">Impressum</a>
+          <a
+            routerLink="/impressum"
+            class="text-white/80 no-underline text-base tracking-normal transition-[color,transform] duration-300 inline-block hover:text-primary hover:translate-x-1"
+            >Impressum</a
+          >
         </li>
         <li class="mb-2">
-          <a routerLink="/datenschutz" class="text-white/80 no-underline text-base tracking-normal transition-[color,transform] duration-300 inline-block hover:text-primary hover:translate-x-1">Datenschutz</a>
+          <a
+            routerLink="/datenschutz"
+            class="text-white/80 no-underline text-base tracking-normal transition-[color,transform] duration-300 inline-block hover:text-primary hover:translate-x-1"
+            >Datenschutz</a
+          >
         </li>
       </ul>
     </div>
 
     <div>
-      <h4 class="text-primary text-xl font-bold mb-5 tracking-normal uppercase">Kontakt</h4>
-      <p class="text-white/80 text-base mb-1.25 tracking-normal leading-relaxed">al&#64;pfadiflums.ch</p>
+      <h2 class="text-primary text-xl font-bold mb-5 tracking-normal uppercase max-md:text-lg">
+        Kontakt
+      </h2>
+      <p class="text-white/80 text-base mb-1.25 tracking-normal leading-relaxed">
+        al&#64;pfadiflums.ch
+      </p>
     </div>
-
   </div>
 
   <div class="border-t border-white/10 pt-5">
     <div class="container text-center">
-      <p class="text-sm text-white/70 tracking-normal mb-1">&copy; {{ currentYear }} Pfadi St. Justus Flums. Alle Rechte vorbehalten.</p>
+      <p class="text-sm text-white/70 tracking-normal mb-1">
+        &copy; {{ currentYear }} Pfadi St. Justus Flums. Alle Rechte vorbehalten.
+      </p>
       <p class="text-xs text-white/70 tracking-normal">
         Erstellt von
-        <a href="https://mitjakurath.ch" target="_blank" rel="noopener noreferrer"
-           class="text-white/60 no-underline transition-colors duration-300 hover:text-primary hover:underline">
+        <a
+          href="https://mitjakurath.ch"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-white/60 no-underline transition-colors duration-300 hover:text-primary hover:underline"
+        >
           Mitja Kurath
         </a>
       </p>
     </div>
   </div>
-
 </footer>

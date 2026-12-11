@@ -8,3 +8,4 @@ wrangler.jsonc
 # Generated from the API routes
 apps/api/openapi.json
 apps/api/drizzle/meta/
+apps/web/src/app/core/api/schema.d.ts

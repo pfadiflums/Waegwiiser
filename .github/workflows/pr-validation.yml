@@ -38,5 +38,11 @@ jobs:
       - name: Run tests
         run: npm test
 
+      # The API tests check openapi.json against the routes; this checks the web types against it.
+      - name: Check generated API types
+        run: |
+          npm run api:types -w apps/web
+          git diff --exit-code -- apps/web/src/app/core/api/schema.d.ts
+
       - name: Build
         run: npm run build

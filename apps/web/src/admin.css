@@ -1,0 +1,4 @@
+/* Admin area only: loaded by loadAdminStyles when an /admin route is opened. Fonts come from
+   the global styles.css. */
+@import 'tailwindcss' source('./app/feature/admin');
+@import './theme.css';

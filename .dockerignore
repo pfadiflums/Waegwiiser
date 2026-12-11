@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.angular
+**/.env
+**/.env.*
+!**/.env.example
+.git
+docs
+deploy
+apps/api/data
+apps/api/test

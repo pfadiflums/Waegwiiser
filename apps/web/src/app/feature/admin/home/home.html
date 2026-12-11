@@ -1,0 +1,15 @@
+<main class="min-h-dvh bg-app-bg p-6 font-sans text-dark">
+  <div class="mx-auto max-w-3xl">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <h1 class="text-2xl font-semibold">Hallo {{ auth.user()?.name }}</h1>
+      <button
+        type="button"
+        class="rounded-lg border border-muted px-4 py-2 text-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        (click)="logout()"
+      >
+        Abmelden
+      </button>
+    </header>
+    <p class="mt-4 text-muted">Hier entsteht der Admin-Bereich.</p>
+  </div>
+</main>

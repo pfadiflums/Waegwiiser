@@ -1,0 +1,46 @@
+# Production stack on the VPS: the API behind Caddy (HTTPS for api.st-justus.ch).
+# Run from this directory: docker compose up -d --build. See RUNBOOK.md.
+name: waegwiiser
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    image: waegwiiser-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      DATABASE_PATH: /data/waegwiiser.db
+    volumes:
+      # Database, snapshots for the backup (data/backup) and, from phase 3, uploads (data/uploads).
+      - ./data:/data
+    # Not published: only Caddy reaches it over the internal network.
+    expose:
+      - '3000'
+    logging:
+      driver: local
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging:
+      driver: local
+
+volumes:
+  caddy-data:
+  caddy-config:

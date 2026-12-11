@@ -20,11 +20,11 @@
 
   --breakpoint-lg: 62rem;
 
-  --text-display: clamp(3rem, 1.944rem + 4.507vw, 6rem);
-  --text-display--line-height: clamp(3.3rem, 1.799rem + 6.404vw, 7.5625rem);
+  --text-display: clamp(1.875rem, 0.696rem + 5.893vw, 6rem);
+  --text-display--line-height: clamp(2.1875rem, 0.652rem + 7.679vw, 7.5625rem);
   --text-display-sm: clamp(2.5rem, 1.62rem + 3.756vw, 5rem);
   --text-display-sm--line-height: 1.1;
-  --text-title: clamp(3rem, 2.472rem + 2.254vw, 4.5rem);
+  --text-title: clamp(1.9375rem, 1.205rem + 3.661vw, 4.5rem);
   --text-title--line-height: 1.1;
   --text-heading: clamp(1.75rem, 1.31rem + 1.878vw, 3rem);
   --text-heading--line-height: 1.2;
@@ -118,6 +118,7 @@
   .public-app p {
     letter-spacing: 0.1em;
     line-height: 1.2;
+    overflow-wrap: break-word;
   }
 
   .public-app h1 {

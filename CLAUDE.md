@@ -64,21 +64,31 @@ from `md` to `xl` it scales down (`scale-55`/`scale-70`).
 ## Target architecture (decided)
 
 - **Monorepo**: `apps/web` (this Angular app) and `apps/api` (new). Not migrated yet.
+- **Domain**: web at `https://st-justus.ch` (`www` redirects there), API at
+  `https://api.st-justus.ch`. Different origins, same site: CORS with credentials for exactly
+  the web origin, Better Auth `trustedOrigins` = the web origin.
+- **Runtime**: Node 24 everywhere (`.nvmrc`, CI, API image). The API runs TypeScript directly
+  via Node's type stripping (no build step, no `tsx`); tests use `node:test`.
 - **API**: Hono + SQLite via Drizzle, on our own VPS with Docker Compose and Caddy (HTTPS).
   Nightly off-server backup of the SQLite file (and uploads), an uptime monitor, `RUNBOOK.md`.
-- **Contract**: `@hono/zod-openapi` → `openapi.json` → typed Angular client. Never hand-write
-  request/response types that the contract already defines.
+- **Contract**: `@hono/zod-openapi` → `openapi.json` → `openapi-typescript` types +
+  `openapi-fetch` client (`credentials: 'include'`). Never hand-write request/response types
+  that the contract already defines. Everything lives under `/api`.
 - **Auth**: Better Auth with MiData (hitobito) as a generic OIDC provider (scopes
   `openid name email`, discovery via `/.well-known/openid-configuration`). MiData is only used
-  at login: no MiData access or refresh tokens are stored. Session = HttpOnly cookie; the API
-  is on `api.<domain>` (same site as the web). A dev-only login exists locally.
-- **Access**: invitation only, by MiData person ID (= OIDC `sub`). Logins are identities
-  (user, provider, subject) so other providers can be added later. The admin is seeded from
-  an env variable.
+  at login: no MiData tokens are stored. Session = HttpOnly, Secure, `SameSite=Lax` cookie on
+  the API host. A dev-only login exists locally (`NODE_ENV=development` + explicit flag only).
+- **Better Auth (pinned exactly)**: `disableSignUp: true` (never create a user on OAuth login;
+  `disableImplicitSignUp` alone can be bypassed by the client), `accountLinking.enabled: false`,
+  `updateAccountOnSignIn: false` (no tokens stored). Tests guard all three.
+- **Access**: invitation only: a pre-created `user` (real e-mail) plus `account`
+  (`providerId = 'midata'`, `accountId` = MiData person ID = OIDC `sub`). Better Auth's
+  `account` table is the identities table, so other providers can be added later. On login,
+  name and e-mail are refreshed from MiData. The admin is seeded from env variables.
 - **Permissions**: a leader edits only their own Stufe(n); the admin edits everything.
   Enforced in the API, never only in the UI.
-- **Features**: Stufe description and Leitungsteam (manual entries, photo upload resized with
-  sharp); Übungen with "create series" (weekday, time, date range, exceptions → drafts),
+- **Features**: Stufe description (plain text with line breaks) and Leitungsteam (manual
+  entries, one photo per leader resized with sharp to WebP, metadata stripped); Übungen with "create series" (weekday, time, date range, exceptions → drafts),
   edit/publish/cancel; public next Übungen; one `.ics` feed per Stufe (cancelled ones stay with
   `STATUS:CANCELLED`); Lager pages with an external sign-up link; photo albums as links to
   external albums. The Pfadihaus calendar stays an external embed.

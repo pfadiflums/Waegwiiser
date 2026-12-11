@@ -47,21 +47,27 @@
 
   <section class="mt-flow-xl" aria-label="Bildergalerie Pfadihaus">
     <img
-      [ngSrc]="heroImage.src"
+      [src]="imageSrc(heroImage)"
+      [srcset]="imageSrcset(heroImage)"
+      sizes="(min-width: 96rem) 92rem, 100vw"
       [alt]="heroImage.alt"
       [width]="heroImage.width"
       [height]="heroImage.height"
-      priority
+      fetchpriority="high"
       class="w-full h-auto rounded-2xl object-cover"
     />
 
     <div class="mt-4.5 grid grid-cols-3 gap-4.5 max-md:grid-cols-2 max-md:gap-2.5">
       @for (img of galleryImages; track img.src) {
         <img
-          [ngSrc]="img.src"
+          [src]="imageSrc(img)"
+          [srcset]="imageSrcset(img)"
+          sizes="(min-width: 96rem) 30rem, (min-width: 48rem) 33vw, 50vw"
           [alt]="img.alt"
           [width]="img.width"
           [height]="img.height"
+          loading="lazy"
+          decoding="async"
           class="w-full h-auto rounded-xl object-cover"
         />
       }

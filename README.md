@@ -207,6 +207,25 @@ mitbringen:
 oder tiefer sitzt. Dabei immer beide Breakpoints angeben, etwa
 `topClass="top-30 max-md:top-40"`.
 
+Unterhalb von `md` wird das Foto nicht geladen: Ein `<picture>` mit
+Media-Query liefert es erst ab `md` aus, darunter bleibt ein 1×1-Platzhalter.
+
+### Bilder
+
+Fotos liegen als WebP in mehreren Breiten unter `public/assets/images/`
+(`<name>-640.webp`, `<name>-1024.webp`, …). Ein neues Bild als PNG oder JPEG
+dort ablegen und konvertieren:
+
+```bash
+npm run images:optimize                       # alle PNG/JPEG unter public/assets/images
+npm run images:optimize -- pfad/zum/bild.png  # nur bestimmte Dateien
+```
+
+Das Skript (`scripts/optimize-images.mjs`, mit `sharp`) skaliert nie hoch und
+gibt am Ende Breiten und Originalgrösse aus. Diese Werte als `ResponsiveImage`
+(`shared/utils/responsive-image.ts`) in der Komponente eintragen, daraus
+entstehen `srcset`, `width` und `height`. Danach das Original löschen.
+
 ## API-Client
 
 `src/app/api` wird von ng-openapi-gen aus `openapi.json` erzeugt. Nach einer
@@ -306,8 +325,6 @@ meldet, besteht für die Website kein Handlungsbedarf.
 - Die v22-Migration hat `withXhr()` in `provideHttpClient` ergänzt und zwei
   Extended Diagnostics in `tsconfig.app.json` stummgeschaltet. Beides sind
   Kompatibilitäts-Schalter, die später entfernt werden können.
-- Die Bilder unter `public/assets/images/pfadihaus/` sind unkomprimiert; allein
-  `hero.png` wiegt rund 5,3 MB.
 
 ## CI
 

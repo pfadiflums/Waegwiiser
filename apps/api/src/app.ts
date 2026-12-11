@@ -1,8 +1,12 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { cors } from 'hono/cors';
+import { createAuth } from './auth.ts';
 import type { Config } from './config.ts';
 import type { Db } from './db/client.ts';
 import { healthRoutes } from './routes/health.ts';
+import { sessionRoutes } from './routes/session.ts';
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export interface AppDeps {
   config: Config;
@@ -10,6 +14,7 @@ export interface AppDeps {
 }
 
 export function createApp({ config, db }: AppDeps) {
+  const auth = createAuth({ config, db });
   const app = new OpenAPIHono({
     defaultHook: (result, c) => {
       if (!result.success) {
@@ -30,7 +35,20 @@ export function createApp({ config, db }: AppDeps) {
     }),
   );
 
+  // CSRF: state-changing requests must come from the web origin. Better Auth checks its own
+  // routes against trustedOrigins.
+  app.use('/api/*', async (c, next) => {
+    if (!SAFE_METHODS.has(c.req.method) && !c.req.path.startsWith('/api/auth/')) {
+      if (c.req.header('origin') !== config.webOrigin) {
+        return c.json({ error: { code: 'forbidden_origin', message: 'Origin not allowed' } }, 403);
+      }
+    }
+    await next();
+  });
+
+  app.on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw));
   app.route('/api', healthRoutes(db));
+  app.route('/api', sessionRoutes({ auth, config, db }));
 
   app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404));
   app.onError((err, c) => {
@@ -38,7 +56,7 @@ export function createApp({ config, db }: AppDeps) {
     return c.json({ error: { code: 'internal', message: 'Internal server error' } }, 500);
   });
 
-  return app;
+  return Object.assign(app, { auth });
 }
 
 export function openApiDocument(app: ReturnType<typeof createApp>) {

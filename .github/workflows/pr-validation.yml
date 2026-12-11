@@ -14,7 +14,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: .nvmrc
           cache: 'npm'
 
       # A local install through a private mirror writes its host into the lockfile,
@@ -36,7 +36,7 @@ jobs:
         run: npm run format:check
 
       - name: Run tests
-        run: npm run test:ci
+        run: npm test
 
       - name: Build
-        run: npx ng build --configuration production
+        run: npm run build

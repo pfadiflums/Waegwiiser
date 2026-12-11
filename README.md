@@ -21,7 +21,7 @@ in Arbeit und wird später angebunden.
 ## Über das Projekt
 
 Wägwiiser umfasst die Startseite, die Stufen, die Abteilung, das Pfadihaus und
-die rechtlichen Seiten. Die Seitenregeln in `src/styles.css` hängen an
+die rechtlichen Seiten. Die Seitenregeln in `apps/web/src/styles.css` hängen an
 `.public-app`, dem Wurzelelement des Layouts.
 
 Den früheren Admin-Bereich (Login über MiData, Verwaltung von Stufen und
@@ -41,7 +41,7 @@ neu gebaut wird. Sie sind in der Git-Historie noch vorhanden.
 
 ### Voraussetzungen
 
-- Node.js 22 oder neuer (die CI baut mit 24)
+- Node.js 24 (siehe `.nvmrc`; die CI und das API-Image nutzen dieselbe Version)
 - npm (das Projekt nutzt `package-lock.json`; `angular.json` pinnt npm als
   Paketmanager)
 
@@ -58,7 +58,7 @@ Der Entwicklungsserver läuft danach auf http://localhost:4200.
 
 ### Umgebungen
 
-`src/environments/environment.ts` gilt für Production, beim Entwicklungs-Build
+`apps/web/src/environments/environment.ts` gilt für Production, beim Entwicklungs-Build
 wird sie über `fileReplacements` durch `environment.development.ts` ersetzt.
 Die Struktur beider Dateien gibt `environment.interface.ts` vor.
 
@@ -68,21 +68,26 @@ Die Struktur beider Dateien gibt `environment.interface.ts` vor.
 
 ## Skripte
 
-| Befehl                    | Zweck                                         |
-| ------------------------- | --------------------------------------------- |
-| `npm start`               | Entwicklungsserver auf Port 4200              |
-| `npm run build`           | Production-Build nach `dist/`                 |
-| `npm run watch`           | Development-Build im Watch-Modus              |
-| `npm run lint`            | ESLint über TypeScript und Templates          |
-| `npm run format`          | Prettier über das ganze Projekt               |
-| `npm run format:check`    | Prettier nur prüfen, nichts schreiben         |
-| `npm test`                | Unit-Tests (aktuell noch keine vorhanden)     |
-| `npm run images:optimize` | Bilder in responsive WebP-Varianten umwandeln |
+| Befehl                                                                     | Zweck |
+| -------------------------------------------------------------------------- | ----- |
+| Das Repository ist ein npm-Workspace: die Website liegt in `apps/web`. Die |
+| Befehle laufen im Hauptverzeichnis.                                        |
+
+| Befehl                                | Zweck                                         |
+| ------------------------------------- | --------------------------------------------- |
+| `npm start`                           | Entwicklungsserver auf Port 4200              |
+| `npm run build`                       | Production-Build aller Apps                   |
+| `npm run build:web`                   | Nur die Website, nach `apps/web/dist/`        |
+| `npm run lint`                        | ESLint über alle Apps                         |
+| `npm run format`                      | Prettier über das ganze Projekt               |
+| `npm run format:check`                | Prettier nur prüfen, nichts schreiben         |
+| `npm test`                            | Unit-Tests aller Apps                         |
+| `npm run images:optimize -w apps/web` | Bilder in responsive WebP-Varianten umwandeln |
 
 ## Projektstruktur
 
 ```
-src/
+apps/web/src/
 ├── app/
 │   ├── core/               Titel-Strategie
 │   ├── feature/public/     Seiten
@@ -112,7 +117,7 @@ src/
 
 ## Design-System
 
-Alle Tokens stehen im `@theme`-Block in `src/styles.css` und sind damit als
+Alle Tokens stehen im `@theme`-Block in `apps/web/src/styles.css` und sind damit als
 Tailwind-Utilities verfügbar.
 
 | Token             | Wert      | Verwendung                         |
@@ -126,12 +131,12 @@ Tailwind-Utilities verfügbar.
 | `--color-pfader`  | `#b78e60` | Stufenfarbe                        |
 | `--color-pios`    | `#bf2e26` | Stufenfarbe                        |
 
-Die Klasse `.container` in `src/styles.css` setzt Breite und seitliches Padding
+Die Klasse `.container` in `apps/web/src/styles.css` setzt Breite und seitliches Padding
 für alle öffentlichen Seiten und bringt eigene Breakpoints mit.
 
 ### Stufen
 
-`src/app/shared/data/stufen.ts` ist die einzige Quelle für Name, Slug und Farbe
+`apps/web/src/app/shared/data/stufen.ts` ist die einzige Quelle für Name, Slug und Farbe
 der vier Stufen. Die Startseite rendert daraus die Kacheln, die Detailseite
 Name, Farbe und einen Platzhaltertext. Der `slug` ist zugleich das URL-Segment.
 
@@ -165,16 +170,16 @@ Media-Query liefert es erst ab `md` aus, darunter bleibt ein 1×1-Platzhalter.
 
 ### Bilder
 
-Fotos liegen als WebP in mehreren Breiten unter `public/assets/images/`
+Fotos liegen als WebP in mehreren Breiten unter `apps/web/public/assets/images/`
 (`<name>-640.webp`, `<name>-1024.webp`, …). Ein neues Bild als PNG oder JPEG
 dort ablegen und konvertieren:
 
 ```bash
-npm run images:optimize                       # alle PNG/JPEG unter public/assets/images
-npm run images:optimize -- pfad/zum/bild.png  # nur bestimmte Dateien
+npm run images:optimize -w apps/web                       # alle PNG/JPEG unter public/assets/images
+npm run images:optimize -w apps/web -- pfad/zum/bild.png  # nur bestimmte Dateien (relativ zu apps/web)
 ```
 
-Das Skript (`scripts/optimize-images.mjs`, mit `sharp`) skaliert nie hoch und
+Das Skript (`apps/web/scripts/optimize-images.mjs`, mit `sharp`) skaliert nie hoch und
 gibt am Ende Breiten und Originalgrösse aus. Diese Werte als `ResponsiveImage`
 (`shared/utils/responsive-image.ts`) in der Komponente eintragen, daraus
 entstehen `srcset`, `width` und `height`. Danach das Original löschen.
@@ -230,7 +235,8 @@ Texten, die keine Markenfarbe tragen.
 ## CI
 
 `.github/workflows/pr-validation.yml` läuft bei jedem Pull Request auf `main`
-und `develop` und führt der Reihe nach Lint, Formatierungsprüfung, Tests und
+und `develop`. Sie prüft zuerst, dass `package-lock.json` nur auf
+registry.npmjs.org verweist, und führt dann Lint, Formatierungsprüfung, Tests und
 einen Production-Build aus. Die Tests brechen den Lauf nie ab (`test:ci` endet
 auf `|| true`), weil Karma ohne Spec-Dateien mit Exit-Code 1 endet. Entwickelt
 wird auf `develop`, `main` erhält die Änderungen per Pull Request.

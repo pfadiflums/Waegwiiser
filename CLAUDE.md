@@ -7,15 +7,18 @@ Wägwiiser is the website of Pfadi St. Justus Flums. Today it is a **static Angu
 architecture" and `docs/plan/backend-v2.md`. The README and all UI text are in German (de-CH):
 keep user-facing text in German. Code, comments and commit messages are in English.
 
-## Commands
+## Layout and commands
 
-- `npm start`: dev server on http://localhost:4200
-- `npm run build`: production build to `dist/Waegwiiser/browser`
-- `npm run lint`: ESLint over TS and templates
-- `npm run format` / `npm run format:check`: Prettier (printWidth 100, single quotes)
-- `npm test`: Karma/Jasmine. There are no specs yet, and `test:ci` ends in `|| true` because
-  Karma exits 1 on an empty suite. Remove `|| true` together with the first real spec.
-- `npm run images:optimize [files…]`: turn PNG/JPEG under `public/assets/images` into WebP variants
+npm workspaces: `apps/web` is the Angular app. Run commands from the root:
+
+- `npm start`: web dev server on http://localhost:4200
+- `npm run build` (all apps) / `npm run build:web` (to `apps/web/dist/Waegwiiser/browser`)
+- `npm run lint`, `npm test`: all workspaces
+- `npm run format` / `npm run format:check`: Prettier over the repo (printWidth 100, single quotes)
+- `npm run images:optimize -w apps/web [files…]`: PNG/JPEG under `apps/web/public/assets/images`
+  → WebP variants
+- Web tests: Karma/Jasmine. No specs yet, so `test:ci` ends in `|| true` (Karma exits 1 on an
+  empty suite). Remove it together with the first real spec.
 
 CI (`.github/workflows/pr-validation.yml`) runs on PRs to `main` and `develop`: lockfile
 registry check, `npm ci`, lint, format check, tests, production build. Work happens on
@@ -23,6 +26,8 @@ feature branches off `develop`; `main` gets changes via PR. The tag `pre-backend
 marks the last commit that still had the old admin area and API client.
 
 ## Current state
+
+Paths below are relative to `apps/web/`.
 
 **Routes** (`src/app/app.routes.ts`): everything sits under the lazy `PublicLayout`:
 `/home`, `/stufe/:slug`, `/abteilung/{abteilungsleitung,abteilungskomitee,altpfader}`,
@@ -58,12 +63,12 @@ from `md` to `xl` it scales down (`scale-55`/`scale-70`).
 (`shared/utils/responsive-image.ts`) and use `imageSrc()`/`imageSrcset()` with explicit
 `width`/`height` and a correct `sizes`. Delete the source PNG/JPEG after converting.
 
-**Deployment**: Cloudflare Workers static assets (`wrangler.jsonc`, SPA fallback). The
-`Dockerfile` (`serve -s`) is an alternative. Don't change either without asking.
+**Deployment**: Cloudflare Workers static assets (`wrangler.jsonc` in the repo root, serving
+`apps/web/dist/Waegwiiser/browser` with SPA fallback). Don't change it without asking.
 
 ## Target architecture (decided)
 
-- **Monorepo**: `apps/web` (this Angular app) and `apps/api` (new). Not migrated yet.
+- **Monorepo**: `apps/web` (the Angular app) and `apps/api` (new).
 - **Domain**: web at `https://st-justus.ch` (`www` redirects there), API at
   `https://api.st-justus.ch`. Different origins, same site: CORS with credentials for exactly
   the web origin, Better Auth `trustedOrigins` = the web origin.

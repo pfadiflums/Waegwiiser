@@ -84,12 +84,12 @@ Die Struktur beider Dateien gibt `environment.interface.ts` vor.
 | `npm start`            | Entwicklungsserver auf Port 4200             |
 | `npm run build`        | Production-Build nach `dist/`                |
 | `npm run watch`        | Development-Build im Watch-Modus             |
-| `npm run build:github` | Build mit Base-Href `./waegwiiser/`          |
 | `npm run lint`         | ESLint über TypeScript und Templates         |
 | `npm run format`       | Prettier über das ganze Projekt              |
 | `npm run format:check` | Prettier nur prüfen, nichts schreiben        |
 | `npm test`             | Unit-Tests (aktuell noch keine vorhanden)    |
 | `npm run generate:api` | API-Client aus `openapi.json` neu generieren |
+| `npm run images:optimize` | Bilder in responsive WebP-Varianten umwandeln |
 
 ## Projektstruktur
 
@@ -319,9 +319,10 @@ meldet, besteht für die Website kein Handlungsbedarf.
 ## CI
 
 `.github/workflows/pr-validation.yml` läuft bei jedem Pull Request auf `main`
-und `develop` und führt der Reihe nach Lint, Tests und einen Production-Build
-aus. Entwickelt wird auf `develop`, `main` erhält die Änderungen per Pull
-Request.
+und `develop` und führt der Reihe nach Lint, Formatierungsprüfung, Tests und
+einen Production-Build aus. Die Tests brechen den Lauf nie ab (`test:ci` endet
+auf `|| true`), weil Karma ohne Spec-Dateien mit Exit-Code 1 endet. Entwickelt
+wird auf `develop`, `main` erhält die Änderungen per Pull Request.
 
 ## Mitwirkende
 

@@ -5,6 +5,6 @@ import { RouterOutlet } from '@angular/router';
   selector: 'app-root',
   imports: [RouterOutlet],
   templateUrl: './app.html',
-  host: { class: 'block min-h-screen' }
+  host: { class: 'block min-h-screen' },
 })
 export class App {}

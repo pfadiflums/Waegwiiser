@@ -1,5 +1,10 @@
 import { ApplicationConfig, provideZoneChangeDetection, LOCALE_ID } from '@angular/core';
-import { TitleStrategy, provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import {
+  TitleStrategy,
+  provideRouter,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+} from '@angular/router';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { registerLocaleData } from '@angular/common';
 import localeDeCH from '@angular/common/locales/de-CH';
@@ -25,5 +30,5 @@ export const appConfig: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'de-CH' },
     provideApiConfiguration(environment.apiUrl),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
-  ]
+  ],
 };

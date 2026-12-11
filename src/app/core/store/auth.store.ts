@@ -53,7 +53,7 @@ export class AuthStore {
   }
 
   hasAnyRole(roles: string[]): boolean {
-    return roles.some(r => this.roles().includes(r));
+    return roles.some((r) => this.roles().includes(r));
   }
 
   logout(): void {
@@ -64,17 +64,17 @@ export class AuthStore {
   }
 
   initFromCookie(): void {
-    this._state.update(s => ({ ...s, isLoading: true }));
+    this._state.update((s) => ({ ...s, isLoading: true }));
 
     this.api.invoke$Response(getMe).then(
-      response => {
+      (response) => {
         const user = response.body;
         localStorage.setItem(USER_KEY, JSON.stringify(user));
-        this._state.update(s => ({ ...s, user, isLoading: false }));
+        this._state.update((s) => ({ ...s, user, isLoading: false }));
         this.router.navigate(['/admin']);
       },
       () => {
-        this._state.update(s => ({ ...s, isLoading: false }));
+        this._state.update((s) => ({ ...s, isLoading: false }));
         this.router.navigate(['/admin/login'], { queryParams: { error: 'auth_failed' } });
       },
     );
@@ -82,13 +82,13 @@ export class AuthStore {
 
   initFromOAuth(token: string): void {
     localStorage.setItem(TOKEN_KEY, token);
-    this._state.update(s => ({ ...s, token, isLoading: true }));
+    this._state.update((s) => ({ ...s, token, isLoading: true }));
 
     this.api.invoke$Response(getMe).then(
-      response => {
+      (response) => {
         const user = response.body;
         localStorage.setItem(USER_KEY, JSON.stringify(user));
-        this._state.update(s => ({ ...s, user, isLoading: false }));
+        this._state.update((s) => ({ ...s, user, isLoading: false }));
         this.router.navigate(['/admin']);
       },
       () => {
@@ -104,7 +104,7 @@ export class AuthStore {
   }
 
   clearError(): void {
-    this._state.update(s => ({ ...s, error: null }));
+    this._state.update((s) => ({ ...s, error: null }));
   }
 
   clearSession(): void {

@@ -1,5 +1,4 @@
 <div class="container bg-app-bg flex flex-col gap-section pb-section">
-
   @if (isLoading()) {
     <div class="pt-20 flex flex-col gap-6 animate-pulse">
       <div class="h-24 w-96 bg-dark/10 rounded max-md:h-12 max-md:w-64"></div>
@@ -11,27 +10,40 @@
       </div>
     </div>
   } @else if (stufe(); as s) {
-
     <section class="pt-20 flex flex-col max-md:pt-30">
       <div class="flex flex-col">
-        <h1 class="text-display font-extrabold tracking-widest uppercase m-0"
-            [style.color]="s.primaryColor">{{ s.name }}</h1>
+        <h1
+          class="text-display font-extrabold tracking-widest uppercase m-0"
+          [style.color]="s.primaryColor"
+        >
+          {{ s.name }}
+        </h1>
         @if (s.tagline) {
-          <h2 class="text-subheading font-extrabold tracking-widest uppercase -mt-2.5 max-md:mt-1.25"
-              [style.color]="s.primaryColor">{{ s.tagline }}</h2>
+          <h2
+            class="text-subheading font-extrabold tracking-widest uppercase -mt-2.5 max-md:mt-1.25"
+            [style.color]="s.primaryColor"
+          >
+            {{ s.tagline }}
+          </h2>
         }
-        <div class="mt-15 max-w-md text-[20px] leading-6.25 text-dark max-md:mt-7.5 max-md:text-[16px]">
+        <div
+          class="mt-15 max-w-md text-[20px] leading-6.25 text-dark max-md:mt-7.5 max-md:text-[16px]"
+        >
           <p>{{ s.description }}</p>
         </div>
       </div>
     </section>
 
     <section class="flex flex-col gap-10 max-md:gap-5">
-      <h2 class="text-subheading font-extrabold uppercase tracking-widest m-0"
-          [style.color]="s.primaryColor">NÄCHSTE ÜBUNG</h2>
+      <h2
+        class="text-subheading font-extrabold uppercase tracking-widest m-0"
+        [style.color]="s.primaryColor"
+      >
+        NÄCHSTE ÜBUNG
+      </h2>
       <h3 class="text-[24px] font-bold -mt-2.5 uppercase max-md:text-[18px] max-md:mt-0">
         @if (s.nextUebung?.date; as datum) {
-          {{ datum | date:'EEEE, d. MMMM yyyy' }}
+          {{ datum | date: 'EEEE, d. MMMM yyyy' }}
         } @else {
           -
         }
@@ -39,35 +51,77 @@
 
       <div class="flex justify-between items-start gap-10 max-md:flex-col max-md:gap-7.5">
         <div class="flex-1 max-w-191.5 w-full">
-          <div class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25">
-            <span class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full">Antreten</span>
+          <div
+            class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25"
+          >
+            <span
+              class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full"
+              >Antreten</span
+            >
             <span class="font-normal text-[20px] pl-5 max-md:text-[16px] max-md:pl-0">
               {{ s.nextUebung?.antretenLocation || '-' }}
-              @if (s.nextUebung?.antretenTime; as zeit) { – {{ formatTime(zeit) }} Uhr }
+              @if (s.nextUebung?.antretenTime; as zeit) {
+                – {{ formatTime(zeit) }} Uhr
+              }
             </span>
           </div>
-          <div class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25">
-            <span class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full">Abtreten</span>
+          <div
+            class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25"
+          >
+            <span
+              class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full"
+              >Abtreten</span
+            >
             <span class="font-normal text-[20px] pl-5 max-md:text-[16px] max-md:pl-0">
               {{ s.nextUebung?.abtretenLocation || '-' }}
-              @if (s.nextUebung?.abtretenTime; as zeit) { – {{ formatTime(zeit) }} Uhr }
+              @if (s.nextUebung?.abtretenTime; as zeit) {
+                – {{ formatTime(zeit) }} Uhr
+              }
             </span>
           </div>
-          <div class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25">
-            <span class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full">Motto</span>
-            <span class="font-normal text-[20px] pl-5 max-md:text-[16px] max-md:pl-0">{{ s.nextUebung?.motto || '-' }}</span>
+          <div
+            class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25"
+          >
+            <span
+              class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full"
+              >Motto</span
+            >
+            <span class="font-normal text-[20px] pl-5 max-md:text-[16px] max-md:pl-0">{{
+              s.nextUebung?.motto || '-'
+            }}</span>
           </div>
-          <div class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25">
-            <span class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full">Tenue</span>
-            <span class="font-normal text-[20px] pl-5 max-md:text-[16px] max-md:pl-0">{{ s.nextUebung?.tenue || '-' }}</span>
+          <div
+            class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25"
+          >
+            <span
+              class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full"
+              >Tenue</span
+            >
+            <span class="font-normal text-[20px] pl-5 max-md:text-[16px] max-md:pl-0">{{
+              s.nextUebung?.tenue || '-'
+            }}</span>
           </div>
-          <div class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25">
-            <span class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full">Mitnehmen</span>
-            <span class="font-normal text-[20px] pl-5 max-md:text-[16px] max-md:pl-0">{{ s.nextUebung?.mitnehmen || '-' }}</span>
+          <div
+            class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25"
+          >
+            <span
+              class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full"
+              >Mitnehmen</span
+            >
+            <span class="font-normal text-[20px] pl-5 max-md:text-[16px] max-md:pl-0">{{
+              s.nextUebung?.mitnehmen || '-'
+            }}</span>
           </div>
-          <div class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25">
-            <span class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full">Weiteres</span>
-            <span class="font-normal text-[20px] pl-5 max-md:text-[16px] max-md:pl-0">{{ s.nextUebung?.weiteres || '-' }}</span>
+          <div
+            class="min-h-15 flex items-center border-b border-dark py-2.5 max-md:flex-col max-md:items-start max-md:gap-1.25"
+          >
+            <span
+              class="w-30 font-bold text-[20px] uppercase shrink-0 max-md:text-[14px] max-md:w-full"
+              >Weiteres</span
+            >
+            <span class="font-normal text-[20px] pl-5 max-md:text-[16px] max-md:pl-0">{{
+              s.nextUebung?.weiteres || '-'
+            }}</span>
           </div>
         </div>
 
@@ -80,7 +134,8 @@
               style="border: 0"
               frameborder="0"
               scrolling="no"
-              class="w-full h-125 rounded-xl max-md:h-100">
+              class="w-full h-125 rounded-xl max-md:h-100"
+            >
             </iframe>
           </div>
         }
@@ -88,15 +143,25 @@
 
       @if (s.leitungsteam && s.leitungsteam.length > 0) {
         <div class="mt-15 max-md:mt-10">
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-8 w-full max-md:grid-cols-[repeat(auto-fill,minmax(100px,1fr))] max-md:gap-6">
+          <div
+            class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-8 w-full max-md:grid-cols-[repeat(auto-fill,minmax(100px,1fr))] max-md:gap-6"
+          >
             @for (member of s.leitungsteam; track member.id) {
               <div class="flex flex-col items-center">
-                <div class="w-full aspect-square max-w-50 rounded-full bg-muted/20 overflow-hidden mb-3 border-2 border-dark/10 max-md:max-w-37.5 max-md:mb-2.5">
+                <div
+                  class="w-full aspect-square max-w-50 rounded-full bg-muted/20 overflow-hidden mb-3 border-2 border-dark/10 max-md:max-w-37.5 max-md:mb-2.5"
+                >
                   <div class="w-full h-full bg-muted/10 flex items-center justify-center"></div>
                 </div>
                 <div class="flex flex-col items-center gap-0.5">
-                  <span class="text-[14px] font-bold text-center text-dark leading-[1.2] max-md:text-[12px]">{{ member.pfadiName }}</span>
-                  <span class="text-[12px] font-normal text-dark/60 text-center leading-[1.2] max-md:text-[11px]">{{ member.displayRole }}</span>
+                  <span
+                    class="text-[14px] font-bold text-center text-dark leading-[1.2] max-md:text-[12px]"
+                    >{{ member.pfadiName }}</span
+                  >
+                  <span
+                    class="text-[12px] font-normal text-dark/60 text-center leading-[1.2] max-md:text-[11px]"
+                    >{{ member.displayRole }}</span
+                  >
                 </div>
               </div>
             }
@@ -107,26 +172,36 @@
 
     @if (s.leitungsteam && s.leitungsteam.length > 0) {
       <section>
-        <h2 class="text-subheading font-extrabold uppercase tracking-widest m-0 mb-10 max-md:mb-5"
-            [style.color]="s.primaryColor">LEITERTEAM</h2>
+        <h2
+          class="text-subheading font-extrabold uppercase tracking-widest m-0 mb-10 max-md:mb-5"
+          [style.color]="s.primaryColor"
+        >
+          LEITERTEAM
+        </h2>
         <div class="flex flex-wrap gap-10 justify-start max-md:gap-5 max-md:justify-center">
           @for (leader of s.leitungsteam; track leader.id) {
             <div class="w-62.5 flex flex-col items-center max-md:w-37.5">
-              <div class="w-62.5 h-62.5 rounded-full overflow-hidden mb-7.5 max-md:w-37.5 max-md:h-37.5 max-md:mb-3.75 flex items-center justify-center bg-muted">
+              <div
+                class="w-62.5 h-62.5 rounded-full overflow-hidden mb-7.5 max-md:w-37.5 max-md:h-37.5 max-md:mb-3.75 flex items-center justify-center bg-muted"
+              >
                 <span class="text-display-sm" aria-hidden="true">👤</span>
               </div>
               <div class="flex flex-col items-center">
-                <span class="text-[24px] font-bold text-center uppercase leading-7.5 max-md:text-[20px] max-md:leading-[1.2]">{{ leader.pfadiName }}</span>
-                <span class="text-[16px] font-normal text-muted text-center mt-1.25 max-md:text-[14px]">{{ leader.displayRole }}</span>
+                <span
+                  class="text-[24px] font-bold text-center uppercase leading-7.5 max-md:text-[20px] max-md:leading-[1.2]"
+                  >{{ leader.pfadiName }}</span
+                >
+                <span
+                  class="text-[16px] font-normal text-muted text-center mt-1.25 max-md:text-[14px]"
+                  >{{ leader.displayRole }}</span
+                >
               </div>
             </div>
           }
         </div>
       </section>
     }
-
   } @else {
     <div class="py-25"><p>Stufe nicht gefunden.</p></div>
   }
-
 </div>

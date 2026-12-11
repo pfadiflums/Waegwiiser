@@ -1,5 +1,4 @@
 <div class="px-4 lg:px-6">
-
   <div class="mb-4 flex items-center justify-between gap-3">
     <select
       hlmInput
@@ -35,9 +34,9 @@
       </thead>
       <tbody hlmTBody>
         @if (uebungStore.isLoading()) {
-          @for (i of [1,2,3,4,5]; track i) {
+          @for (i of [1, 2, 3, 4, 5]; track i) {
             <tr hlmTr>
-              @for (j of [1,2,3,4,5,6,7]; track j) {
+              @for (j of [1, 2, 3, 4, 5, 6, 7]; track j) {
                 <td hlmTd>
                   <div class="bg-muted h-4 w-24 animate-pulse rounded"></div>
                 </td>
@@ -70,13 +69,13 @@
               <td hlmTd class="text-sm">
                 <span class="font-medium">{{ formatTime(u.antretenTime) }}</span>
                 @if (u.antretenLocation) {
-                  <br><span class="text-muted-foreground text-xs">{{ u.antretenLocation }}</span>
+                  <br /><span class="text-muted-foreground text-xs">{{ u.antretenLocation }}</span>
                 }
               </td>
               <td hlmTd class="text-sm">
                 <span class="font-medium">{{ formatTime(u.abtretenTime) }}</span>
                 @if (u.abtretenLocation) {
-                  <br><span class="text-muted-foreground text-xs">{{ u.abtretenLocation }}</span>
+                  <br /><span class="text-muted-foreground text-xs">{{ u.abtretenLocation }}</span>
                 }
               </td>
               <td hlmTd class="text-right">
@@ -101,7 +100,6 @@
   @if (uebungStore.error()) {
     <p class="text-destructive mt-4 text-sm">{{ uebungStore.error() }}</p>
   }
-
 </div>
 
 <hlm-dialog #uebungDialog>
@@ -112,12 +110,15 @@
           {{ dialogMode() === 'create' ? 'Neue Übung erstellen' : 'Übung bearbeiten' }}
         </h2>
         <p hlmDialogDescription>
-          {{ dialogMode() === 'create' ? 'Füge eine neue Übung für eine Stufe hinzu.' : 'Ändere die Angaben zur Übung.' }}
+          {{
+            dialogMode() === 'create'
+              ? 'Füge eine neue Übung für eine Stufe hinzu.'
+              : 'Ändere die Angaben zur Übung.'
+          }}
         </p>
       </hlm-dialog-header>
 
       <form [formGroup]="form" (ngSubmit)="save()" class="grid gap-4 py-2">
-
         @if (dialogMode() === 'create') {
           <div class="grid gap-1.5">
             <label hlmLabel for="stufeSlug">Stufe *</label>
@@ -137,13 +138,25 @@
           </div>
           <div class="grid gap-1.5">
             <label hlmLabel for="motto">Motto</label>
-            <input hlmInput type="text" id="motto" placeholder="z.B. Waldabenteuer" formControlName="motto" />
+            <input
+              hlmInput
+              type="text"
+              id="motto"
+              placeholder="z.B. Waldabenteuer"
+              formControlName="motto"
+            />
           </div>
         </div>
 
         <div class="grid gap-1.5">
           <label hlmLabel for="tenue">Tenue</label>
-          <input hlmInput type="text" id="tenue" placeholder="z.B. Pfadihemd" formControlName="tenue" />
+          <input
+            hlmInput
+            type="text"
+            id="tenue"
+            placeholder="z.B. Pfadihemd"
+            formControlName="tenue"
+          />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -153,7 +166,13 @@
           </div>
           <div class="grid gap-1.5">
             <label hlmLabel for="antretenLocation">Antreten Ort</label>
-            <input hlmInput type="text" id="antretenLocation" placeholder="z.B. Pfadiheim" formControlName="antretenLocation" />
+            <input
+              hlmInput
+              type="text"
+              id="antretenLocation"
+              placeholder="z.B. Pfadiheim"
+              formControlName="antretenLocation"
+            />
           </div>
         </div>
 
@@ -164,7 +183,13 @@
           </div>
           <div class="grid gap-1.5">
             <label hlmLabel for="abtretenLocation">Abtreten Ort</label>
-            <input hlmInput type="text" id="abtretenLocation" placeholder="z.B. Parkplatz" formControlName="abtretenLocation" />
+            <input
+              hlmInput
+              type="text"
+              id="abtretenLocation"
+              placeholder="z.B. Parkplatz"
+              formControlName="abtretenLocation"
+            />
           </div>
         </div>
 
@@ -191,7 +216,6 @@
             class="resize-none"
           ></textarea>
         </div>
-
       </form>
 
       <hlm-dialog-footer>
@@ -212,9 +236,7 @@
     <hlm-dialog-content class="sm:max-w-md">
       <hlm-dialog-header>
         <h2 hlmDialogTitle>Übung löschen</h2>
-        <p hlmDialogDescription>
-          Diese Übung wird unwiderruflich gelöscht. Bist du sicher?
-        </p>
+        <p hlmDialogDescription>Diese Übung wird unwiderruflich gelöscht. Bist du sicher?</p>
       </hlm-dialog-header>
       <hlm-dialog-footer>
         <button hlmBtn variant="outline" hlmDialogClose>Abbrechen</button>

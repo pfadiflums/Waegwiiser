@@ -1,6 +1,5 @@
 <div hlmSidebarWrapper>
   <hlm-sidebar>
-
     <div hlmSidebarHeader class="border-b">
       <ul hlmSidebarMenu>
         <li hlmSidebarMenuItem>
@@ -13,7 +12,6 @@
     </div>
 
     <div hlmSidebarContent>
-
       <div hlmSidebarGroup>
         <div hlmSidebarGroupLabel>Übersicht</div>
         <div hlmSidebarGroupContent>
@@ -58,7 +56,6 @@
           </ul>
         </div>
       </div>
-
     </div>
 
     <div hlmSidebarFooter>
@@ -71,11 +68,15 @@
             [hlmDropdownMenuTrigger]="userMenu"
           >
             <hlm-avatar class="size-8 rounded-lg">
-              <span class="bg-primary text-primary-foreground rounded-lg" hlmAvatarFallback>{{ userInitials() }}</span>
+              <span class="bg-primary text-primary-foreground rounded-lg" hlmAvatarFallback>{{
+                userInitials()
+              }}</span>
             </hlm-avatar>
             <div class="grid flex-1 text-left text-sm leading-tight">
               <span class="truncate font-medium">{{ displayName() }}</span>
-              <span class="text-muted-foreground truncate text-xs">{{ authStore.user()?.email }}</span>
+              <span class="text-muted-foreground truncate text-xs">{{
+                authStore.user()?.email
+              }}</span>
             </div>
             <ng-icon hlm name="tablerDotsVertical" class="ml-auto size-4"></ng-icon>
           </a>
@@ -86,11 +87,15 @@
           <hlm-dropdown-menu-label class="p-0 font-normal">
             <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
               <hlm-avatar class="size-8 rounded-lg">
-                <span class="bg-primary text-primary-foreground rounded-lg" hlmAvatarFallback>{{ userInitials() }}</span>
+                <span class="bg-primary text-primary-foreground rounded-lg" hlmAvatarFallback>{{
+                  userInitials()
+                }}</span>
               </hlm-avatar>
               <div class="grid flex-1 text-left text-sm leading-tight">
                 <span class="truncate font-medium">{{ displayName() }}</span>
-                <span class="text-muted-foreground truncate text-xs">{{ authStore.user()?.email }}</span>
+                <span class="text-muted-foreground truncate text-xs">{{
+                  authStore.user()?.email
+                }}</span>
               </div>
             </div>
           </hlm-dropdown-menu-label>
@@ -102,11 +107,9 @@
         </hlm-dropdown-menu>
       </ng-template>
     </div>
-
   </hlm-sidebar>
 
   <main hlmSidebarInset>
-
     <header
       class="bg-background/90 sticky top-0 z-10 flex h-(--header-height) shrink-0 items-center gap-2 border-b backdrop-blur transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)"
     >
@@ -123,7 +126,5 @@
         </div>
       </div>
     </div>
-
   </main>
-
 </div>

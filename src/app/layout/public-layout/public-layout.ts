@@ -22,5 +22,4 @@ import { Footer } from '../../shared/components/footer/footer';
     </div>
   `,
 })
-export class PublicLayout {
-}
+export class PublicLayout {}

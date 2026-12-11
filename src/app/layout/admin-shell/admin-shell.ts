@@ -1,6 +1,13 @@
 import { Component, ViewEncapsulation, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -58,12 +65,14 @@ import { AuthStore } from '../../core/store/auth.store';
     }),
   ],
   encapsulation: ViewEncapsulation.None,
-  styles: [`
-    [hlmSidebarWrapper] {
-      --sidebar-width: calc(var(--spacing) * 64);
-      --header-height: calc(var(--spacing) * 12 + 1px);
-    }
-  `],
+  styles: [
+    `
+      [hlmSidebarWrapper] {
+        --sidebar-width: calc(var(--spacing) * 64);
+        --header-height: calc(var(--spacing) * 12 + 1px);
+      }
+    `,
+  ],
   templateUrl: './admin-shell.html',
 })
 export class AdminShell {
@@ -90,10 +99,9 @@ export class AdminShell {
   ];
 
   protected readonly bereiche = [
-    { name: 'Übungen', route: '/admin/uebungen', icon: 'tablerCalendar'},
+    { name: 'Übungen', route: '/admin/uebungen', icon: 'tablerCalendar' },
     { name: 'Fotos', route: '/admin/fotos', icon: 'tablerPhoto' },
     { name: 'Stufen', route: '/admin/stufen', icon: 'tablerStack2' },
-
   ];
 
   protected readonly userInitials = computed(() => {

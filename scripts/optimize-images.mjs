@@ -52,7 +52,9 @@ async function optimize(file) {
   const url = '/' + relative('public', base).split(sep).join('/');
   console.log(`${file} (${kb((await stat(file)).size)})`);
   console.log(`  ${sizes.join(', ')}`);
-  console.log(`  { src: '${url}', widths: [${widths.join(', ')}], width: ${width}, height: ${height} }`);
+  console.log(
+    `  { src: '${url}', widths: [${widths.join(', ')}], width: ${width}, height: ${height} }`,
+  );
 }
 
 const args = process.argv.slice(2);

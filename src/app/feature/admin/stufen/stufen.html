@@ -1,5 +1,4 @@
 <div class="px-4 lg:px-6">
-
   <div class="mb-4 flex justify-end">
     <button hlmBtn size="sm" (click)="openCreate()">
       <ng-icon hlm name="tablerPlus" size="sm" />
@@ -20,9 +19,9 @@
       </thead>
       <tbody hlmTBody>
         @if (stufeStore.isLoading()) {
-          @for (i of [1,2,3,4]; track i) {
+          @for (i of [1, 2, 3, 4]; track i) {
             <tr hlmTr>
-              @for (j of [1,2,3,4,5]; track j) {
+              @for (j of [1, 2, 3, 4, 5]; track j) {
                 <td hlmTd><div class="bg-muted h-4 w-24 animate-pulse rounded"></div></td>
               }
             </tr>
@@ -49,11 +48,23 @@
               <td hlmTd class="text-muted-foreground text-sm">{{ s.tagline || '—' }}</td>
               <td hlmTd class="text-right">
                 <div class="flex justify-end gap-1">
-                  <button hlmBtn variant="ghost" size="icon" (click)="openLeiter(s)" title="Leitungsteam">
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon"
+                    (click)="openLeiter(s)"
+                    title="Leitungsteam"
+                  >
                     <ng-icon hlm name="tablerUsers" size="sm" />
                     <span class="sr-only">Leitungsteam</span>
                   </button>
-                  <button hlmBtn variant="ghost" size="icon" (click)="openEdit(s)" title="Bearbeiten">
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon"
+                    (click)="openEdit(s)"
+                    title="Bearbeiten"
+                  >
                     <ng-icon hlm name="tablerEdit" size="sm" />
                     <span class="sr-only">Bearbeiten</span>
                   </button>
@@ -69,7 +80,6 @@
   @if (stufeStore.error()) {
     <p class="text-destructive mt-4 text-sm">{{ stufeStore.error() }}</p>
   }
-
 </div>
 
 <hlm-dialog #stufeDialog>
@@ -82,21 +92,38 @@
       </hlm-dialog-header>
 
       <form [formGroup]="stufeForm" (ngSubmit)="save()" class="grid gap-4 py-2">
-
         <div class="grid grid-cols-2 gap-3">
           <div class="grid gap-1.5">
             <label hlmLabel for="stName">Name *</label>
-            <input hlmInput type="text" id="stName" placeholder="z.B. Wolfsstufe" formControlName="name" />
+            <input
+              hlmInput
+              type="text"
+              id="stName"
+              placeholder="z.B. Wolfsstufe"
+              formControlName="name"
+            />
           </div>
           <div class="grid gap-1.5">
             <label hlmLabel for="stSlug">Slug *</label>
-            <input hlmInput type="text" id="stSlug" placeholder="z.B. wölfe" formControlName="slug" />
+            <input
+              hlmInput
+              type="text"
+              id="stSlug"
+              placeholder="z.B. wölfe"
+              formControlName="slug"
+            />
           </div>
         </div>
 
         <div class="grid gap-1.5">
           <label hlmLabel for="stTagline">Tagline</label>
-          <input hlmInput type="text" id="stTagline" placeholder="Kurzbeschreibung" formControlName="tagline" />
+          <input
+            hlmInput
+            type="text"
+            id="stTagline"
+            placeholder="Kurzbeschreibung"
+            formControlName="tagline"
+          />
         </div>
 
         <div class="grid gap-1.5">
@@ -115,21 +142,43 @@
           <div class="grid gap-1.5">
             <label hlmLabel for="stColor">Farbe</label>
             <div class="flex items-center gap-2">
-              <input type="color" id="stColor" formControlName="primaryColor" class="h-9 w-12 cursor-pointer rounded border p-0.5" />
-              <input hlmInput type="text" formControlName="primaryColor" placeholder="#000000" class="flex-1" />
+              <input
+                type="color"
+                id="stColor"
+                formControlName="primaryColor"
+                class="h-9 w-12 cursor-pointer rounded border p-0.5"
+              />
+              <input
+                hlmInput
+                type="text"
+                formControlName="primaryColor"
+                placeholder="#000000"
+                class="flex-1"
+              />
             </div>
           </div>
           <div class="grid gap-1.5">
             <label hlmLabel for="stPhoto">Gruppenfoto URL</label>
-            <input hlmInput type="url" id="stPhoto" placeholder="https://…" formControlName="groupPhotoUrl" />
+            <input
+              hlmInput
+              type="url"
+              id="stPhoto"
+              placeholder="https://…"
+              formControlName="groupPhotoUrl"
+            />
           </div>
         </div>
 
         <div class="grid gap-1.5">
           <label hlmLabel for="stCal">Google Kalender iframe URL</label>
-          <input hlmInput type="url" id="stCal" placeholder="https://calendar.google.com/…" formControlName="googleCalendarIframeUrl" />
+          <input
+            hlmInput
+            type="url"
+            id="stCal"
+            placeholder="https://calendar.google.com/…"
+            formControlName="googleCalendarIframeUrl"
+          />
         </div>
-
       </form>
 
       <hlm-dialog-footer>
@@ -154,7 +203,6 @@
       </hlm-dialog-header>
 
       <div class="py-2 space-y-4">
-
         <div class="space-y-2">
           @if (!activeDetail()) {
             <div class="text-muted-foreground flex items-center gap-2 text-sm">
@@ -208,7 +256,6 @@
             </button>
           </div>
         </form>
-
       </div>
 
       <hlm-dialog-footer>

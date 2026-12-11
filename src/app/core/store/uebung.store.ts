@@ -30,18 +30,18 @@ export class UebungStore {
 
   async loadForStufen(slugs: string[]): Promise<void> {
     if (!slugs.length) return;
-    this._state.update(s => ({ ...s, isLoading: true, error: null }));
+    this._state.update((s) => ({ ...s, isLoading: true, error: null }));
     try {
       const results = await Promise.all(
-        slugs.map(slug => this.api.invoke$Response(listUebungen, { slug })),
+        slugs.map((slug) => this.api.invoke$Response(listUebungen, { slug })),
       );
-      this._state.update(s => ({
+      this._state.update((s) => ({
         ...s,
-        uebungen: results.flatMap(r => r.body ?? []),
+        uebungen: results.flatMap((r) => r.body ?? []),
         isLoading: false,
       }));
     } catch {
-      this._state.update(s => ({
+      this._state.update((s) => ({
         ...s,
         isLoading: false,
         error: 'Fehler beim Laden der Übungen.',
@@ -52,31 +52,31 @@ export class UebungStore {
   async create(stufeSlug: string, req: UebungCreateRequest): Promise<void> {
     const r = await this.api.invoke$Response(create1, { slug: stufeSlug, body: req });
     if (r.body) {
-      this._state.update(s => ({ ...s, uebungen: [...s.uebungen, r.body!] }));
+      this._state.update((s) => ({ ...s, uebungen: [...s.uebungen, r.body!] }));
     }
   }
 
   async update(id: number, req: UebungCreateRequest): Promise<void> {
     const r = await this.api.invoke$Response(update, { id, body: req });
     if (r.body) {
-      this._state.update(s => ({
+      this._state.update((s) => ({
         ...s,
-        uebungen: s.uebungen.map(u => (u.id === id ? r.body! : u)),
+        uebungen: s.uebungen.map((u) => (u.id === id ? r.body! : u)),
       }));
     }
   }
 
   async delete(id: number): Promise<void> {
     await this.api.invoke$Response(delete$, { id });
-    this._state.update(s => ({ ...s, uebungen: s.uebungen.filter(u => u.id !== id) }));
+    this._state.update((s) => ({ ...s, uebungen: s.uebungen.filter((u) => u.id !== id) }));
   }
 
   async setStatus(id: number, status: 'DRAFT' | 'PUBLISHED'): Promise<void> {
     const r = await this.api.invoke$Response(setStatus, { id, body: { status } });
     if (r.body) {
-      this._state.update(s => ({
+      this._state.update((s) => ({
         ...s,
-        uebungen: s.uebungen.map(u => (u.id === id ? r.body! : u)),
+        uebungen: s.uebungen.map((u) => (u.id === id ? r.body! : u)),
       }));
     }
   }

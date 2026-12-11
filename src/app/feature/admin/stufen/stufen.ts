@@ -34,7 +34,14 @@ import { HlmDialog } from '../../../shared/ui/dialog/src/lib/hlm-dialog';
     HlmLabelImports,
   ],
   providers: [
-    provideIcons({ tablerPlus, tablerEdit, tablerTrash, tablerLoader2, tablerUsers, tablerUserPlus }),
+    provideIcons({
+      tablerPlus,
+      tablerEdit,
+      tablerTrash,
+      tablerLoader2,
+      tablerUsers,
+      tablerUserPlus,
+    }),
   ],
   templateUrl: './stufen.html',
 })

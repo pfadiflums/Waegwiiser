@@ -43,21 +43,23 @@ export class StufeStore {
     if (this._state().loaded) return Promise.resolve();
     if (this.inFlight) return this.inFlight;
 
-    this._state.update(s => ({ ...s, isLoading: true, error: null }));
+    this._state.update((s) => ({ ...s, isLoading: true, error: null }));
     this.inFlight = this.api
       .invoke$Response(listAll)
       .then(
-        response => this._state.update(s => ({
-          ...s,
-          stufen: response.body ?? [],
-          isLoading: false,
-          loaded: true,
-        })),
-        () => this._state.update(s => ({
-          ...s,
-          isLoading: false,
-          error: 'Fehler beim Laden der Stufen.',
-        })),
+        (response) =>
+          this._state.update((s) => ({
+            ...s,
+            stufen: response.body ?? [],
+            isLoading: false,
+            loaded: true,
+          })),
+        () =>
+          this._state.update((s) => ({
+            ...s,
+            isLoading: false,
+            error: 'Fehler beim Laden der Stufen.',
+          })),
       )
       .finally(() => {
         this.inFlight = null;
@@ -69,7 +71,7 @@ export class StufeStore {
   async loadDetail(slug: string): Promise<void> {
     const r = await this.api.invoke$Response(getBySlug, { slug });
     if (r.body) {
-      this._state.update(s => ({
+      this._state.update((s) => ({
         ...s,
         details: { ...s.details, [slug]: r.body! },
       }));
@@ -79,16 +81,16 @@ export class StufeStore {
   async create(req: StufeRequest): Promise<void> {
     const r = await this.api.invoke$Response(create, { body: req });
     if (r.body) {
-      this._state.update(s => ({ ...s, stufen: [...s.stufen, r.body!] }));
+      this._state.update((s) => ({ ...s, stufen: [...s.stufen, r.body!] }));
     }
   }
 
   async update(slug: string, req: StufeRequest): Promise<void> {
     const r = await this.api.invoke$Response(update1, { slug, body: req });
     if (r.body) {
-      this._state.update(s => ({
+      this._state.update((s) => ({
         ...s,
-        stufen: s.stufen.map(st => (st.slug === slug ? r.body! : st)),
+        stufen: s.stufen.map((st) => (st.slug === slug ? r.body! : st)),
       }));
     }
   }
@@ -100,7 +102,7 @@ export class StufeStore {
 
   async removeLeiter(slug: string, leiterId: number): Promise<void> {
     await this.api.invoke$Response(removeLeiter, { slug, id: leiterId });
-    this._state.update(s => {
+    this._state.update((s) => {
       const detail = s.details[slug];
       if (!detail) return s;
       return {
@@ -109,7 +111,7 @@ export class StufeStore {
           ...s.details,
           [slug]: {
             ...detail,
-            leitungsteam: (detail.leitungsteam ?? []).filter(l => l.id !== leiterId),
+            leitungsteam: (detail.leitungsteam ?? []).filter((l) => l.id !== leiterId),
           },
         },
       };

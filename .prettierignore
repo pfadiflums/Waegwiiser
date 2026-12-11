@@ -7,3 +7,7 @@ src/app/shared/ui/
 dist/
 node_modules/
 package-lock.json
+
+# Kept as is: Cloudflare config and the backend's exported OpenAPI spec
+wrangler.jsonc
+openapi.json

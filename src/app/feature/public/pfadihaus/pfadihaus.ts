@@ -36,12 +36,48 @@ export class PfadihausComponent {
   };
 
   protected readonly galleryImages: GalleryImage[] = [
-    { src: '/assets/images/pfadihaus/gallery-1', widths: [640, 818], alt: 'Essraum mit langen Tischreihen', width: 818, height: 546 },
-    { src: '/assets/images/pfadihaus/gallery-2', widths: [640, 820], alt: 'Gang mit Zimmertüren', width: 820, height: 546 },
-    { src: '/assets/images/pfadihaus/gallery-3', widths: [640, 820], alt: 'Küche mit Arbeitsfläche und Spüle', width: 820, height: 546 },
-    { src: '/assets/images/pfadihaus/gallery-4', widths: [640, 818], alt: 'Schlafzimmer mit Stockbetten', width: 818, height: 546 },
-    { src: '/assets/images/pfadihaus/gallery-4', widths: [640, 818], alt: 'Schlafzimmer mit Stockbetten, andere Ansicht', width: 818, height: 546 },
-    { src: '/assets/images/pfadihaus/gallery-4', widths: [640, 818], alt: 'Weiteres Schlafzimmer mit Stockbetten', width: 818, height: 546 },
+    {
+      src: '/assets/images/pfadihaus/gallery-1',
+      widths: [640, 818],
+      alt: 'Essraum mit langen Tischreihen',
+      width: 818,
+      height: 546,
+    },
+    {
+      src: '/assets/images/pfadihaus/gallery-2',
+      widths: [640, 820],
+      alt: 'Gang mit Zimmertüren',
+      width: 820,
+      height: 546,
+    },
+    {
+      src: '/assets/images/pfadihaus/gallery-3',
+      widths: [640, 820],
+      alt: 'Küche mit Arbeitsfläche und Spüle',
+      width: 820,
+      height: 546,
+    },
+    {
+      src: '/assets/images/pfadihaus/gallery-4',
+      widths: [640, 818],
+      alt: 'Schlafzimmer mit Stockbetten',
+      width: 818,
+      height: 546,
+    },
+    {
+      src: '/assets/images/pfadihaus/gallery-4',
+      widths: [640, 818],
+      alt: 'Schlafzimmer mit Stockbetten, andere Ansicht',
+      width: 818,
+      height: 546,
+    },
+    {
+      src: '/assets/images/pfadihaus/gallery-4',
+      widths: [640, 818],
+      alt: 'Weiteres Schlafzimmer mit Stockbetten',
+      width: 818,
+      height: 546,
+    },
   ];
 
   protected readonly imageSrc = imageSrc;

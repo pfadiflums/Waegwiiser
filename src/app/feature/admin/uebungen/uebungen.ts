@@ -47,9 +47,7 @@ function stringToTime(s: string): LocalTime | undefined {
     HlmInputImports,
     HlmLabelImports,
   ],
-  providers: [
-    provideIcons({ tablerPlus, tablerEdit, tablerTrash, tablerCheck, tablerLoader2 }),
-  ],
+  providers: [provideIcons({ tablerPlus, tablerEdit, tablerTrash, tablerCheck, tablerLoader2 })],
   templateUrl: './uebungen.html',
 })
 export class UebungenComponent {
@@ -68,7 +66,7 @@ export class UebungenComponent {
   protected readonly filteredUebungen = computed(() => {
     const slug = this.selectedStufeSlug();
     const all = this.uebungStore.uebungen();
-    return slug === 'all' ? all : all.filter(u => u.stufeSlug === slug);
+    return slug === 'all' ? all : all.filter((u) => u.stufeSlug === slug);
   });
 
   protected readonly form = new FormGroup({
@@ -92,14 +90,17 @@ export class UebungenComponent {
 
   private async loadAll(): Promise<void> {
     await this.stufeStore.loadAll();
-    const slugs = this.stufeStore.stufen().map(s => s.slug!).filter(Boolean);
+    const slugs = this.stufeStore
+      .stufen()
+      .map((s) => s.slug!)
+      .filter(Boolean);
     if (slugs.length) {
       await this.uebungStore.loadForStufen(slugs);
     }
   }
 
   protected stufeName(slug?: string): string {
-    return this.stufeStore.stufen().find(s => s.slug === slug)?.name ?? slug ?? '—';
+    return this.stufeStore.stufen().find((s) => s.slug === slug)?.name ?? slug ?? '—';
   }
 
   protected formatTime(t?: LocalTime): string {

@@ -1,23 +1,36 @@
-<div class="container bg-app-bg relative flex flex-col gap-section pb-section max-[1900px]:overflow-x-clip">
-
-  <section class="pt-20 md:mb-hero-lift flex flex-col gap-10 relative z-2 max-md:pt-30 max-md:gap-5 max-md:-mb-11.25">
+<div
+  class="container bg-app-bg relative flex flex-col gap-section pb-section max-[1900px]:overflow-x-clip"
+>
+  <section
+    class="pt-20 md:mb-hero-lift flex flex-col gap-10 relative z-2 max-md:pt-30 max-md:gap-5 max-md:-mb-11.25"
+  >
     <h1 class="max-w-250 text-display text-primary uppercase font-extrabold bg-transparent">
-      Willkommen bei <br> Pfadi St. Justus <br> in Flums
+      Willkommen bei <br />
+      Pfadi St. Justus <br />
+      in Flums
     </h1>
-    <a routerLink="/join"
-       class="w-94 h-18 border-[5px] border-black rounded-[81px] flex items-center justify-center font-bold text-[24px] text-black transition-all duration-300 hover:bg-black hover:text-app-bg hover:-translate-y-1 hover:shadow-[0_8px_16px_rgba(0,0,0,0.15)] active:-translate-y-0.5 max-md:w-full max-md:h-15 max-md:text-[20px] max-md:border-[3px]">
+    <a
+      routerLink="/join"
+      class="w-94 h-18 border-[5px] border-black rounded-[81px] flex items-center justify-center font-bold text-[24px] text-black transition-all duration-300 hover:bg-black hover:text-app-bg hover:-translate-y-1 hover:shadow-[0_8px_16px_rgba(0,0,0,0.15)] active:-translate-y-0.5 max-md:w-full max-md:h-15 max-md:text-[20px] max-md:border-[3px]"
+    >
       Mitglied werden
     </a>
   </section>
 
   <app-hero-decoration />
 
-  <section class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5.75 relative z-3 max-md:grid-cols-2 max-md:gap-3.75">
+  <section
+    class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5.75 relative z-3 max-md:grid-cols-2 max-md:gap-3.75"
+  >
     @for (stufe of stufen; track stufe.slug) {
-      <a class="aspect-square flex items-center justify-center transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] hover:shadow-[0_12px_24px_rgba(0,0,0,0.15)] active:-translate-y-1 active:scale-[1.01] focus:outline-none focus-visible:ring-4 focus-visible:ring-dark focus-visible:ring-offset-2 focus-visible:ring-offset-app-bg"
-         [routerLink]="['/stufe', stufe.slug]"
-         [style.background-color]="stufe.primaryColor">
-        <span class="font-bold text-[20px] uppercase pointer-events-none max-md:text-[16px]">{{ stufe.name }}</span>
+      <a
+        class="aspect-square flex items-center justify-center transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] hover:shadow-[0_12px_24px_rgba(0,0,0,0.15)] active:-translate-y-1 active:scale-[1.01] focus:outline-none focus-visible:ring-4 focus-visible:ring-dark focus-visible:ring-offset-2 focus-visible:ring-offset-app-bg"
+        [routerLink]="['/stufe', stufe.slug]"
+        [style.background-color]="stufe.primaryColor"
+      >
+        <span class="font-bold text-[20px] uppercase pointer-events-none max-md:text-[16px]">{{
+          stufe.name
+        }}</span>
       </a>
     }
   </section>
@@ -25,10 +38,9 @@
   <section class="flex flex-col gap-10 max-md:gap-5">
     <h2 class="text-heading">Das läuft bei uns gerade</h2>
     <div class="grid grid-cols-3 gap-7.5 max-md:grid-cols-1 max-md:gap-5 md:max-lg:grid-cols-2">
-      @for (i of [1,2,3,4,5,6,7,8,9]; track i) {
+      @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9]; track i) {
         <div class="w-full h-134.5 bg-muted border-[5px] border-white box-border max-md:h-75"></div>
       }
     </div>
   </section>
-
 </div>

@@ -71,24 +71,24 @@ Der Entwicklungsserver läuft danach auf http://localhost:4200.
 wird sie über `fileReplacements` durch `environment.development.ts` ersetzt.
 Die Struktur beider Dateien gibt `environment.interface.ts` vor.
 
-| Feld                | Bedeutung                                                  |
-| ------------------- | ---------------------------------------------------------- |
-| `production`        | Schaltet unter anderem das Konsolen-Banner in `main.ts` ab |
-| `apiUrl`            | Basis-URL des Backends                                     |
-| `midataAuthUrl`     | Einstiegspunkt des OAuth2-Flows                            |
+| Feld            | Bedeutung                                                  |
+| --------------- | ---------------------------------------------------------- |
+| `production`    | Schaltet unter anderem das Konsolen-Banner in `main.ts` ab |
+| `apiUrl`        | Basis-URL des Backends                                     |
+| `midataAuthUrl` | Einstiegspunkt des OAuth2-Flows                            |
 
 ## Skripte
 
-| Befehl                 | Zweck                                        |
-| ---------------------- | -------------------------------------------- |
-| `npm start`            | Entwicklungsserver auf Port 4200             |
-| `npm run build`        | Production-Build nach `dist/`                |
-| `npm run watch`        | Development-Build im Watch-Modus             |
-| `npm run lint`         | ESLint über TypeScript und Templates         |
-| `npm run format`       | Prettier über das ganze Projekt              |
-| `npm run format:check` | Prettier nur prüfen, nichts schreiben        |
-| `npm test`             | Unit-Tests (aktuell noch keine vorhanden)    |
-| `npm run generate:api` | API-Client aus `openapi.json` neu generieren |
+| Befehl                    | Zweck                                         |
+| ------------------------- | --------------------------------------------- |
+| `npm start`               | Entwicklungsserver auf Port 4200              |
+| `npm run build`           | Production-Build nach `dist/`                 |
+| `npm run watch`           | Development-Build im Watch-Modus              |
+| `npm run lint`            | ESLint über TypeScript und Templates          |
+| `npm run format`          | Prettier über das ganze Projekt               |
+| `npm run format:check`    | Prettier nur prüfen, nichts schreiben         |
+| `npm test`                | Unit-Tests (aktuell noch keine vorhanden)     |
+| `npm run generate:api`    | API-Client aus `openapi.json` neu generieren  |
 | `npm run images:optimize` | Bilder in responsive WebP-Varianten umwandeln |
 
 ## Projektstruktur

@@ -16,8 +16,9 @@ export class OAuth2RedirectComponent implements OnInit {
 
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
-    const token = params.get('token')
-      ?? new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token');
+    const token =
+      params.get('token') ??
+      new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token');
 
     if (token) {
       this.authStore.initFromOAuth(token);

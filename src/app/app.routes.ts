@@ -13,22 +13,26 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            loadComponent: () => import('./feature/admin/dashboard/dashboard').then((m) => m.DashboardComponent),
+            loadComponent: () =>
+              import('./feature/admin/dashboard/dashboard').then((m) => m.DashboardComponent),
             title: 'Dashboard',
           },
           {
             path: 'stufen',
-            loadComponent: () => import('./feature/admin/stufen/stufen').then((m) => m.StufenComponent),
+            loadComponent: () =>
+              import('./feature/admin/stufen/stufen').then((m) => m.StufenComponent),
             title: 'Stufen',
           },
           {
             path: 'uebungen',
-            loadComponent: () => import('./feature/admin/uebungen/uebungen').then((m) => m.UebungenComponent),
+            loadComponent: () =>
+              import('./feature/admin/uebungen/uebungen').then((m) => m.UebungenComponent),
             title: 'Übungen',
           },
           {
             path: 'fotos',
-            loadComponent: () => import('./feature/admin/fotos/fotos').then((m) => m.FotosComponent),
+            loadComponent: () =>
+              import('./feature/admin/fotos/fotos').then((m) => m.FotosComponent),
             title: 'Fotos',
           },
         ],
@@ -117,7 +121,8 @@ export const routes: Routes = [
       {
         path: 'photos',
         title: 'Bilder',
-        loadComponent: () => import('./feature/public/photos/photos').then((m) => m.PhotosComponent),
+        loadComponent: () =>
+          import('./feature/public/photos/photos').then((m) => m.PhotosComponent),
       },
       {
         path: 'shop',

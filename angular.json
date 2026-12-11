@@ -65,8 +65,7 @@
               "buildTarget": "Waegwiiser:build:production"
             },
             "development": {
-              "buildTarget": "Waegwiiser:build:development",
-              "proxyConfig": "proxy.conf.json"
+              "buildTarget": "Waegwiiser:build:development"
             }
           },
           "defaultConfiguration": "development"

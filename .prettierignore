@@ -1,13 +1,6 @@
-# Generierter API-Client (ng-openapi-gen)
-src/app/api/
-
-# Von der spartan-ng CLI generierte Komponenten
-src/app/shared/ui/
-
 dist/
 node_modules/
 package-lock.json
 
-# Kept as is: Cloudflare config and the backend's exported OpenAPI spec
+# Kept as is: Cloudflare config
 wrangler.jsonc
-openapi.json

@@ -1,9 +1,6 @@
 @import '@fontsource-variable/outfit';
 @import '@fontsource-variable/inter';
-@import '@fontsource/geist/latin.css';
-@import '@fontsource/geist-mono/latin.css';
 @import 'tailwindcss';
-@import '@spartan-ng/brain/hlm-tailwind-preset.css';
 
 @theme {
   --color-app-bg: #f7f5ee;
@@ -12,6 +9,14 @@
   --color-woelfe: #1380a3;
   --color-pfader: #b78e60;
   --color-pios: #bf2e26;
+  --color-primary: #ebc531;
+  --color-accent: #4251d5;
+  --color-muted: #5c6196;
+
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
 
   --font-sans: 'Outfit Variable', sans-serif;
   --font-inter:
@@ -50,58 +55,15 @@
   --spacing-hero-lift-sm: clamp(6.25rem, -12.321rem + 38.69vw, 22.5rem);
 }
 
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-@layer base {
-  app-admin-layout,
-  app-admin-layout * {
-    border-color: var(--border);
-    outline-color: color-mix(in oklch, var(--ring) 50%, transparent);
-  }
-
-  app-admin-layout {
-    background-color: var(--background);
-    color: var(--foreground);
-  }
+/* Kept from the former spartan preset, which overrode Tailwind's container: the public
+   pages are laid out with this padding, so it wins over the .container rule below. */
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
 }
 
 @layer base {
   .public-app {
-    --primary: #ebc531;
-    --primary-foreground: #373841;
-    --accent: #4251d5;
-    --accent-foreground: #ffffff;
-    --muted: #5c6196;
-    --muted-foreground: #5c6196;
-
     min-height: 100vh;
     background-color: var(--color-app-bg);
     color: var(--color-dark);

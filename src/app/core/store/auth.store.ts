@@ -1,9 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { switchMap, tap } from 'rxjs';
 import { AuthService } from '../services/auth.service';
-import { LoginRequest } from '../models/auth.model';
 import { Api } from '../../api/api';
 import { getMe } from '../../api/fn/users/get-me';
 import { UserResponse } from '../../api/models/user-response';
@@ -57,29 +54,6 @@ export class AuthStore {
 
   hasAnyRole(roles: string[]): boolean {
     return roles.some(r => this.roles().includes(r));
-  }
-
-  login(credentials: LoginRequest): void {
-    this._state.update(s => ({ ...s, isLoading: true, error: null }));
-
-    this.authService.login(credentials).pipe(
-      tap(response => {
-        localStorage.setItem(TOKEN_KEY, response.token);
-        this._state.update(s => ({ ...s, token: response.token }));
-      }),
-      switchMap(() => this.api.invoke$Response(getMe)),
-    ).subscribe({
-      next: response => {
-        const user = response.body;
-        localStorage.setItem(USER_KEY, JSON.stringify(user));
-        this._state.update(s => ({ ...s, user, isLoading: false }));
-        this.router.navigate(['/admin']);
-      },
-      error: (err: HttpErrorResponse) => {
-        const message = (err.error as { message?: string })?.message ?? 'Login fehlgeschlagen';
-        this._state.update(s => ({ ...s, isLoading: false, error: message }));
-      },
-    });
   }
 
   logout(): void {

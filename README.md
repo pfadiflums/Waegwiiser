@@ -75,7 +75,6 @@ Die Struktur beider Dateien gibt `environment.interface.ts` vor.
 | ------------------- | ---------------------------------------------------------- |
 | `production`        | Schaltet unter anderem das Konsolen-Banner in `main.ts` ab |
 | `apiUrl`            | Basis-URL des Backends                                     |
-| `oauth2RedirectUrl` | Rücksprungziel nach dem MiData-Login                       |
 | `midataAuthUrl`     | Einstiegspunkt des OAuth2-Flows                            |
 
 ## Skripte
@@ -104,7 +103,7 @@ src/
 │   │   └── public/         Öffentliche Seiten
 │   ├── layout/             public-layout, admin-layout, admin-shell
 │   └── shared/
-│       ├── components/     navbar, footer, hero-decoration, metric-cards
+│       ├── components/     navbar, footer, hero-decoration
 │       ├── data/           Feste Inhalte, z.B. die Stufen-Liste
 │       └── ui/             spartan/ui (generiert, nicht editieren)
 ├── environments/
@@ -131,11 +130,6 @@ und von Prettier ausgenommen.
 | `/pfadihaus`                   | Pfadihaus mit Galerie, Karte und Belegungsplan    | fertig                |
 | `/impressum`                   | Impressum                                         | fertig                |
 | `/datenschutz`                 | Datenschutz                                       | fertig                |
-| `/about`                       | Über uns                                          | nur Titel             |
-| `/photos`                      | Bilder                                            | nur Titel             |
-| `/downloads`                   | Downloads                                         | nur Titel             |
-| `/shop`                        | Shop                                              | nur Titel             |
-| `/join`                        | Mitglied werden                                   | nur Titel             |
 
 ### Admin
 

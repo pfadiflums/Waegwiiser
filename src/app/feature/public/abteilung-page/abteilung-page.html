@@ -35,9 +35,9 @@
 
   <section class="relative z-3 flex flex-wrap justify-center gap-10 max-md:gap-5">
     @for (member of content().members; track member.pfadiName) {
-      <div class="w-62.5 flex flex-col items-center max-md:w-37.5">
+      <div class="w-62.5 flex flex-col items-center max-md:w-32">
         <div
-          class="w-62.5 h-62.5 rounded-full overflow-hidden bg-dark/15 mb-7.5 max-md:w-37.5 max-md:h-37.5 max-md:mb-3.75"
+          class="w-62.5 h-62.5 rounded-full overflow-hidden bg-dark/15 mb-7.5 max-md:w-32 max-md:h-32 max-md:mb-3.75"
         >
           @if (member.imageUrl) {
             <img

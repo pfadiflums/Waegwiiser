@@ -53,6 +53,8 @@ export class HeroDecoration {
 
   protected readonly hostClass = computed(
     () =>
-      `absolute right-0 w-full max-w-300 z-1 pointer-events-none max-md:opacity-70 ${this.topClass()}`,
+      // Below xl the photo and blob shrink together towards the top right corner,
+      // so they leave room for the heading instead of covering it.
+      `absolute right-0 w-full max-w-300 z-1 pointer-events-none origin-top-right max-md:opacity-70 md:max-lg:scale-55 lg:max-xl:scale-70 ${this.topClass()}`,
   );
 }

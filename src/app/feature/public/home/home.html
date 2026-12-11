@@ -4,7 +4,9 @@
   <section
     class="pt-20 md:mb-hero-lift flex flex-col gap-10 relative z-2 max-md:pt-30 max-md:gap-5 max-md:-mb-11.25"
   >
-    <h1 class="max-w-250 text-display text-primary uppercase font-extrabold bg-transparent">
+    <h1
+      class="max-w-250 text-display text-primary uppercase font-extrabold bg-transparent max-md:text-[length:min(var(--text-display),calc((100vw-5rem)/10.4))]"
+    >
       Willkommen bei <br />
       Pfadi St. Justus <br />
       in Flums
@@ -19,9 +21,7 @@
 
   <app-hero-decoration />
 
-  <section
-    class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5.75 relative z-3 max-md:grid-cols-2 max-md:gap-3.75"
-  >
+  <section class="grid grid-cols-2 gap-5.75 relative z-3 lg:grid-cols-4 max-md:gap-3.75">
     @for (stufe of stufen; track stufe.slug) {
       <a
         class="aspect-square flex items-center justify-center transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] hover:shadow-[0_12px_24px_rgba(0,0,0,0.15)] active:-translate-y-1 active:scale-[1.01] focus:outline-none focus-visible:ring-4 focus-visible:ring-dark focus-visible:ring-offset-2 focus-visible:ring-offset-app-bg"

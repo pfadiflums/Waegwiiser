@@ -30,7 +30,7 @@
       @for (link of navLinks; track link.label) {
         <li class="relative max-md:w-full max-md:flex max-md:flex-col max-md:items-center"
             (mouseenter)="openDropdownFor(link.label)"
-            (mouseleave)="closeDropdown()">
+            (mouseleave)="closeDropdownOnLeave()">
 
           @if (link.children) {
             <button type="button"

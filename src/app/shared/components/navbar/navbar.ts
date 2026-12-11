@@ -1,6 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthStore } from '../../../core/store/auth.store';
 
 export interface NavLink {
   label: string;
@@ -15,8 +14,6 @@ export interface NavLink {
   imports: [RouterLink, RouterLinkActive],
 })
 export class Navbar {
-  protected readonly authStore = inject(AuthStore);
-
   readonly isMenuOpen = signal(false);
   readonly openDropdown = signal<string | null>(null);
 
@@ -44,25 +41,43 @@ export class Navbar {
     }
   }
 
+  // Hovering opens a dropdown, and the click that usually follows must not close
+  // it again. Hover is ignored in the mobile menu: a tap fires mouseenter right
+  // before the click, and opening the dropdown there shifts the centred menu so
+  // the click lands on the first sub-link instead.
+  private openedByHover = false;
+
   openDropdownFor(label: string): void {
+    if (this.isMenuOpen() || this.openDropdown() === label) return;
     this.openDropdown.set(label);
+    this.openedByHover = true;
   }
 
   toggleDropdown(label: string): void {
+    if (this.openDropdown() === label && this.openedByHover) {
+      this.openedByHover = false;
+      return;
+    }
+    this.openedByHover = false;
     this.openDropdown.update((current) => (current === label ? null : label));
+  }
+
+  closeDropdownOnLeave(): void {
+    if (!this.isMenuOpen()) this.closeDropdown();
   }
 
   closeDropdown(): void {
     this.openDropdown.set(null);
+    this.openedByHover = false;
   }
 
   closeMenu(): void {
     this.isMenuOpen.set(false);
-    this.openDropdown.set(null);
+    this.closeDropdown();
   }
 
   toggleMenu(): void {
     this.isMenuOpen.update((open) => !open);
-    this.openDropdown.set(null);
+    this.closeDropdown();
   }
 }

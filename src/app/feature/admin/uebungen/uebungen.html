@@ -3,6 +3,7 @@
   <div class="mb-4 flex items-center justify-between gap-3">
     <select
       hlmInput
+      aria-label="Nach Stufe filtern"
       class="h-9 w-48"
       [value]="selectedStufeSlug()"
       (change)="selectedStufeSlug.set($any($event.target).value)"

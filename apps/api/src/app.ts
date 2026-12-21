@@ -11,6 +11,7 @@ import type { Db } from './db/client.ts';
 import { createRouter } from './http.ts';
 import { MAX_PHOTO_BYTES, PHOTO_WIDTHS } from './photos.ts';
 import { adminStufenRoutes } from './routes/admin-stufen.ts';
+import { adminUserRoutes } from './routes/admin-users.ts';
 import { healthRoutes } from './routes/health.ts';
 import { sessionRoutes } from './routes/session.ts';
 import { publicStufenRoutes } from './routes/stufen.ts';
@@ -96,7 +97,8 @@ function mountRoutes(app: OpenAPIHono<AdminEnv>, deps: { auth: Auth; config: Con
     .route('/api', healthRoutes(deps.db))
     .route('/api', sessionRoutes(deps))
     .route('/api', publicStufenRoutes(deps))
-    .route('/api', adminStufenRoutes(deps));
+    .route('/api', adminStufenRoutes(deps))
+    .route('/api', adminUserRoutes(deps));
 }
 
 /** Every route with its request and response types, for `hc<ApiRoutes>()` in apps/web. */

@@ -32,7 +32,17 @@ async function prepare(ctx: Ctx) {
   });
   const { id } = (await created.json()) as { id: number };
   await ctx.as(ADMIN, `/api/admin/leiter/${id}/photo`, { method: 'PUT', body: await photoForm() });
-  const userId = '';
+  const invited = await ctx.as(ADMIN, '/api/admin/users', {
+    method: 'POST',
+    body: JSON.stringify({
+      midataId: '777',
+      email: 'neu@example.ch',
+      name: 'Neu',
+      admin: false,
+      stufen: [],
+    }),
+  });
+  const { id: userId } = (await invited.json()) as { id: string };
   return { id, userId };
 }
 
@@ -100,6 +110,39 @@ const CASES: Case[] = [
     ok: 200,
     send: (c, w, s) => c.as(w, `/api/admin/leiter/${s.id}/photo`, { method: 'DELETE' }),
   },
+  {
+    method: 'POST',
+    path: '/api/admin/users',
+    rule: 'admin',
+    ok: 201,
+    send: (c, w) =>
+      c.as(
+        w,
+        '/api/admin/users',
+        json('POST', {
+          midataId: '888',
+          email: 'x@example.ch',
+          name: 'X',
+          admin: false,
+          stufen: [],
+        }),
+      ),
+  },
+  {
+    method: 'PUT',
+    path: '/api/admin/users/:id/stufen',
+    rule: 'admin',
+    ok: 200,
+    send: (c, w, s) =>
+      c.as(w, `/api/admin/users/${s.userId}/stufen`, json('PUT', { stufen: ['woelfe'] })),
+  },
+  {
+    method: 'DELETE',
+    path: '/api/admin/users/:id',
+    rule: 'admin',
+    ok: 204,
+    send: (c, w, s) => c.as(w, `/api/admin/users/${s.userId}`, { method: 'DELETE' }),
+  },
 ];
 
 const expected = (rule: Case['rule'], ok: number): Record<Who, number> => ({
@@ -121,6 +164,13 @@ for (const route of CASES) {
     }
   });
 }
+
+test('admin reads: users list is admin only', async () => {
+  const ctx = setupWithUsers();
+  assert.equal((await ctx.as(null, '/api/admin/users')).status, 401);
+  assert.equal((await ctx.as(WOELFE, '/api/admin/users')).status, 403);
+  assert.equal((await ctx.as(ADMIN, '/api/admin/users')).status, 200);
+});
 
 test('every mutating admin route is in the matrix', () => {
   const ctx = setupWithUsers();

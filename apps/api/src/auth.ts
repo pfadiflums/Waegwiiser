@@ -82,7 +82,9 @@ export function createAuth({ config, db }: { config: Config; db: Db }) {
       updateAccountOnSignIn: false,
     },
     advanced: {
-      // Better Auth skips its origin/CSRF check in test environments by default; never skip it.
+      // Explicitly ON. Better Auth turns its origin/CSRF check off by itself when it detects a
+      // test environment (context `skipOriginCheck = isTest()` in 1.7.30), which would also
+      // hide a broken check from our tests. Re-check this default on every upgrade (CLAUDE.md).
       disableOriginCheck: false,
       useSecureCookies: config.nodeEnv === 'production',
       defaultCookieAttributes: { httpOnly: true, sameSite: 'lax' },

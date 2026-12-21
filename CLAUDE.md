@@ -28,8 +28,8 @@ npm workspaces: `apps/web` (Angular) and `apps/api` (Hono). Run commands from th
 - Invite a user: `node scripts/invite.ts --midata-id … --email … --name … [--admin]` (in apps/api).
 
 CI (`.github/workflows/pr-validation.yml`) runs on PRs to `main` and `develop`: lockfile
-registry check, `npm ci`, lint (incl. `tsc` for the API), format check, tests, generated API
-types check, build. Work happens on
+registry check, `npm ci`, lint (incl. `tsc` for the API), format check, tests, build (web and
+API image). Work happens on
 feature branches off `develop`; `main` gets changes via PR. The tag `pre-backend-removal`
 marks the last commit that still had the old admin area and API client.
 
@@ -151,6 +151,19 @@ from `md` to `xl` it scales down (`scale-55`/`scale-70`).
 - Signals for state, `computed()` for derived values; `effect()` only to sync with the outside
   world (e.g. the document title), never to load data.
 - Still on `provideZoneChangeDetection` (not zoneless yet).
+
+## Check on upgrades
+
+- **Better Auth** (pinned exactly; read the changelog, run the API tests):
+  - the origin/CSRF check is still on with `advanced.disableOriginCheck: false` (Better Auth
+    disables it by itself in test environments);
+  - `disableSignUp`, `accountLinking.enabled: false` and `updateAccountOnSignIn: false` keep
+    their meaning (tests guard them);
+  - `internalAdapter.createSession` and `setSessionCookie` still exist (dev login).
+- **drizzle-kit**: still pulled in as an optional peer of better-auth? The API Dockerfile
+  deletes it and its tooling after `npm ci`; adjust the list if its dependencies change.
+- **Hono / @hono/zod-openapi**: the web's RPC types still resolve (`npm run build:web`) and
+  stay specific (no `any` in `InferResponseType`).
 
 ## Deliberate decisions: don't "fix"
 

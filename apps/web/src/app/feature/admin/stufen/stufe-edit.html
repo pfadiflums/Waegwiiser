@@ -1,0 +1,187 @@
+<a routerLink="/admin/stufen" class="text-sm text-muted underline hover:text-dark">← Alle Stufen</a>
+
+@if (loadError(); as message) {
+  <p role="alert" class="mt-6 rounded-lg bg-red-50 p-3 text-sm text-red-800">{{ message }}</p>
+} @else if (stufe(); as s) {
+  <h1 class="mt-3 flex items-center gap-3 text-2xl font-semibold">
+    <span class="size-4 rounded-full" [style.background]="s.color" aria-hidden="true"></span>
+    {{ s.name }}
+  </h1>
+
+  <section class="card mt-6" aria-labelledby="beschreibung">
+    <h2 id="beschreibung" class="text-lg font-semibold">Beschreibung</h2>
+    <label for="description" class="sr-only">Beschreibung</label>
+    <textarea
+      id="description"
+      class="field mt-3 min-h-48"
+      [maxLength]="limits.description"
+      [value]="description()"
+      (input)="description.set(value($event))"
+      aria-describedby="description-hint"
+    ></textarea>
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+      <p id="description-hint" class="text-sm text-muted">
+        Zeilenumbrüche bleiben erhalten. {{ description().length }} / {{ limits.description }}
+      </p>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="busy() || !descriptionChanged()"
+        (click)="saveDescription()"
+      >
+        Speichern
+      </button>
+    </div>
+  </section>
+
+  <section class="mt-8" aria-labelledby="leitungsteam">
+    <h2 id="leitungsteam" class="text-lg font-semibold">Leitungsteam</h2>
+
+    <datalist id="roles">
+      @for (role of roles; track role) {
+        <option [value]="role"></option>
+      }
+    </datalist>
+
+    @if (s.leiter.length) {
+      <ul class="mt-3 flex flex-col gap-3">
+        @for (leiter of s.leiter; track leiter.id; let i = $index, first = $first, last = $last) {
+          <li class="card flex flex-col gap-4">
+            <div class="flex items-center gap-3">
+              <app-avatar class="size-16" [name]="leiter.pfadiname" [src]="photo(leiter)" />
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-medium">{{ leiter.pfadiname }}</p>
+                @if (leiter.role) {
+                  <p class="truncate text-sm text-muted">{{ leiter.role }}</p>
+                }
+              </div>
+              <div class="flex flex-col gap-1 sm:flex-row">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-icon"
+                  [disabled]="busy() || first"
+                  [attr.aria-label]="leiter.pfadiname + ' nach oben verschieben'"
+                  (click)="move(i, -1)"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-icon"
+                  [disabled]="busy() || last"
+                  [attr.aria-label]="leiter.pfadiname + ' nach unten verschieben'"
+                  (click)="move(i, 1)"
+                >
+                  ↓
+                </button>
+              </div>
+            </div>
+
+            @if (editing() === leiter.id) {
+              <form class="grid gap-3 sm:grid-cols-2" (submit)="saveEdit($event, leiter)">
+                <label class="label">
+                  Pfadiname
+                  <input
+                    class="field"
+                    required
+                    [maxLength]="limits.name"
+                    [value]="draftName()"
+                    (input)="draftName.set(value($event))"
+                  />
+                </label>
+                <label class="label">
+                  Funktion
+                  <input
+                    class="field"
+                    list="roles"
+                    [maxLength]="limits.name"
+                    [value]="draftRole()"
+                    (input)="draftRole.set(value($event))"
+                  />
+                </label>
+                <div class="flex flex-wrap gap-2 sm:col-span-2">
+                  <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                    Speichern
+                  </button>
+                  <button type="button" class="btn btn-secondary" (click)="editing.set(null)">
+                    Abbrechen
+                  </button>
+                </div>
+              </form>
+            } @else {
+              <div class="flex flex-wrap gap-2">
+                <label
+                  class="btn btn-secondary has-disabled:opacity-60 focus-within:outline-2 focus-within:outline-accent"
+                >
+                  {{ leiter.photo ? 'Foto ersetzen' : 'Foto hochladen' }}
+                  <input
+                    type="file"
+                    class="sr-only"
+                    [accept]="accept"
+                    [disabled]="busy()"
+                    (change)="upload($event, leiter)"
+                  />
+                </label>
+                @if (leiter.photo) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    [disabled]="busy()"
+                    (click)="removePhoto(leiter)"
+                  >
+                    Foto entfernen
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  [disabled]="busy()"
+                  (click)="edit(leiter)"
+                >
+                  Bearbeiten
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger-outline"
+                  [disabled]="busy()"
+                  (click)="remove(leiter)"
+                >
+                  Löschen
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mt-3 text-muted">Noch niemand eingetragen.</p>
+    }
+
+    <form class="card mt-4 grid gap-3 sm:grid-cols-2" (submit)="add($event)">
+      <h3 class="font-semibold sm:col-span-2">Person hinzufügen</h3>
+      <label class="label">
+        Pfadiname
+        <input
+          class="field"
+          required
+          [maxLength]="limits.name"
+          (input)="newName.set(value($event))"
+        />
+      </label>
+      <label class="label">
+        Funktion
+        <input
+          class="field"
+          list="roles"
+          [maxLength]="limits.name"
+          (input)="newRole.set(value($event))"
+        />
+      </label>
+      <div class="sm:col-span-2">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">Hinzufügen</button>
+      </div>
+    </form>
+  </section>
+} @else {
+  <p class="mt-6 text-muted">Wird geladen …</p>
+}

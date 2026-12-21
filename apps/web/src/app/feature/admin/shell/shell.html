@@ -1,0 +1,31 @@
+<div class="min-h-dvh bg-app-bg font-sans text-dark">
+  <header class="bg-white shadow-sm">
+    <div class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+      <a routerLink="/admin" class="font-semibold">Admin · Pfadi St. Justus</a>
+      <nav aria-label="Admin" class="flex flex-1 gap-1">
+        <a routerLink="/admin/stufen" routerLinkActive="bg-app-bg font-semibold" class="nav-link"
+          >Stufen</a
+        >
+        @if (isAdmin()) {
+          <a
+            routerLink="/admin/benutzer"
+            routerLinkActive="bg-app-bg font-semibold"
+            class="nav-link"
+            >Benutzer</a
+          >
+        }
+      </nav>
+      <div class="flex items-center gap-3 text-sm">
+        <span class="text-muted">{{ auth.user()?.name }}</span>
+        <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="logout()">
+          Abmelden
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="mx-auto max-w-3xl px-4 py-6 pb-24">
+    <router-outlet />
+  </main>
+  <app-toasts />
+  <app-confirm-dialog />
+</div>

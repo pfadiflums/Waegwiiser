@@ -24,13 +24,16 @@ export class Auth {
     window.location.assign((await res.json()).url);
   }
 
-  /** Local development only: Better Auth's dev login endpoint is not part of the contract. */
-  async devLogin(): Promise<void> {
+  /**
+   * Local development only: Better Auth's dev login endpoint is not part of the contract.
+   * Without an e-mail the API logs in the dev admin.
+   */
+  async devLogin(email?: string): Promise<void> {
     const res = await fetch(`${environment.apiUrl}/api/auth/dev/login`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'content-type': 'application/json' },
-      body: '{}',
+      body: JSON.stringify(email ? { email } : {}),
     });
     if (!res.ok) throw new Error(`Dev login failed: ${res.status}`);
   }

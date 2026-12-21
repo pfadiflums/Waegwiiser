@@ -1,0 +1,162 @@
+<a
+  [routerLink]="['/admin/stufen', slug(), 'uebungen']"
+  class="text-sm text-muted underline hover:text-dark"
+  >← Übungen</a
+>
+<h1 class="mt-3 text-2xl font-semibold">Serie erstellen</h1>
+
+@if (preview(); as p) {
+  <p class="mt-3 text-sm text-muted">
+    {{ weekdays[input().weekday - 1] }}s,
+    {{ input().interval === 2 ? 'alle 2 Wochen' : 'jede Woche' }}, {{ input().startTime }}–{{
+      input().endTime
+    }}. Entferne die Daten, an denen keine Übung ist.
+  </p>
+  <ul class="card mt-4 flex flex-col divide-y divide-app-bg p-0 sm:p-0">
+    @for (date of p.dates; track date) {
+      <li>
+        <label class="flex min-h-12 items-center gap-3 px-4">
+          <input
+            type="checkbox"
+            class="size-5 accent-accent"
+            [checked]="!removed().has(date)"
+            (change)="toggle(date, $any($event.target).checked)"
+          />
+          <span [class.text-muted]="removed().has(date)" [class.line-through]="removed().has(date)">
+            {{ formatDate(date) }}
+          </span>
+        </label>
+      </li>
+    }
+  </ul>
+  @if (p.skipped.length) {
+    <details class="mt-4 text-sm">
+      <summary class="cursor-pointer text-muted">{{ p.skipped.length }} Daten ausgelassen</summary>
+      <ul class="mt-2 flex flex-col gap-1">
+        @for (s of p.skipped; track s.date) {
+          <li>
+            {{ formatDate(s.date) }}:
+            {{ s.reason === 'exists' ? 'hat schon eine Übung' : 'Ausnahme (z. B. Ferien)' }}
+          </li>
+        }
+      </ul>
+    </details>
+  }
+  <div class="sticky bottom-0 mt-6 flex flex-wrap gap-2 bg-app-bg py-3">
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="busy() || count() === 0"
+      (click)="create()"
+    >
+      {{ count() }} Entwürfe erstellen
+    </button>
+    <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="back()">
+      Zurück
+    </button>
+  </div>
+} @else {
+  @let i = input();
+  <form class="card mt-4 grid gap-4 sm:grid-cols-2" (submit)="showPreview($event)">
+    <label class="label">
+      Wochentag
+      <select class="field" name="weekday">
+        @for (day of weekdays; track day; let n = $index) {
+          <option [value]="n + 1" [selected]="i.weekday === n + 1">{{ day }}</option>
+        }
+      </select>
+    </label>
+    <label class="label">
+      Rhythmus
+      <select class="field" name="interval">
+        <option value="1" [selected]="i.interval === 1">Jede Woche</option>
+        <option value="2" [selected]="i.interval === 2">Alle 2 Wochen</option>
+      </select>
+    </label>
+    <label class="label">
+      Von
+      <input class="field" type="date" name="from" required [value]="i.from" />
+    </label>
+    <label class="label">
+      Bis
+      <input class="field" type="date" name="to" required [value]="i.to" />
+    </label>
+    <label class="label">
+      Beginn
+      <input class="field" type="time" name="startTime" required [value]="i.startTime" />
+    </label>
+    <label class="label">
+      Ende
+      <input class="field" type="time" name="endTime" required [value]="i.endTime" />
+    </label>
+    <label class="label sm:col-span-2">
+      Treffpunkt
+      <input
+        class="field"
+        name="treffpunkt"
+        [maxLength]="limits.treffpunkt"
+        [value]="i.treffpunkt ?? ''"
+      />
+    </label>
+    <label class="label sm:col-span-2">
+      Schluss <span class="font-normal text-muted">(leer = wie Treffpunkt)</span>
+      <input class="field" name="schluss" [maxLength]="limits.schluss" [value]="i.schluss ?? ''" />
+    </label>
+    <label class="label sm:col-span-2">
+      Mitnehmen
+      <textarea
+        class="field"
+        name="mitnehmen"
+        rows="2"
+        [maxLength]="limits.mitnehmen"
+        [value]="i.mitnehmen ?? ''"
+      ></textarea>
+    </label>
+
+    <fieldset class="sm:col-span-2">
+      <legend class="label">Ausnahmen (Ferien, einzelne Tage)</legend>
+      @for (e of exceptions(); track $index; let n = $index) {
+        <div class="mt-2 flex flex-wrap items-end gap-2">
+          <label class="label flex-1">
+            Von
+            <input
+              class="field"
+              type="date"
+              required
+              [value]="e.from"
+              (change)="setException(n, 'from', $any($event.target).value)"
+            />
+          </label>
+          <label class="label flex-1">
+            Bis <span class="font-normal text-muted">(optional)</span>
+            <input
+              class="field"
+              type="date"
+              [min]="e.from"
+              [value]="e.to"
+              (change)="setException(n, 'to', $any($event.target).value)"
+            />
+          </label>
+          <button
+            type="button"
+            class="btn btn-secondary btn-icon"
+            [attr.aria-label]="'Ausnahme ' + (n + 1) + ' entfernen'"
+            (click)="removeException(n)"
+          >
+            ✕
+          </button>
+        </div>
+      }
+      <button type="button" class="btn btn-secondary mt-2" (click)="addException()">
+        + Ausnahme
+      </button>
+    </fieldset>
+
+    @if (problem(); as message) {
+      <p role="alert" class="text-sm text-red-800 sm:col-span-2">{{ message }}</p>
+    }
+    <div class="sm:col-span-2">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">Vorschau</button>
+    </div>
+  </form>
+}

@@ -14,15 +14,19 @@ import { AdminStufe, ApiError, ok } from '../api';
       @if (list.length) {
         <ul class="mt-6 grid gap-3 sm:grid-cols-2">
           @for (stufe of list; track stufe.slug) {
-            <li>
-              <a
-                [routerLink]="['/admin/stufen', stufe.slug]"
-                class="card flex items-center gap-4 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent"
-              >
+            <li class="card">
+              <h2 class="flex items-center gap-3 font-semibold">
                 <span class="size-4 rounded-full" [style.background]="stufe.color"></span>
-                <span class="font-medium">{{ stufe.name }}</span>
-                <span class="ml-auto text-muted" aria-hidden="true">›</span>
-              </a>
+                {{ stufe.name }}
+              </h2>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <a [routerLink]="['/admin/stufen', stufe.slug, 'uebungen']" class="btn btn-primary"
+                  >Übungen</a
+                >
+                <a [routerLink]="['/admin/stufen', stufe.slug]" class="btn btn-secondary"
+                  >Infos &amp; Leitungsteam</a
+                >
+              </div>
             </li>
           }
         </ul>

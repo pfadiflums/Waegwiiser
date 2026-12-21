@@ -7,6 +7,8 @@ export type AdminStufe = InferResponseType<Admin['stufen']['$get'], 200>[number]
 export type AdminStufeDetail = InferResponseType<Admin['stufen'][':slug']['$get'], 200>;
 export type AdminLeiter = AdminStufeDetail['leiter'][number];
 export type AdminUser = InferResponseType<Admin['users']['$get'], 200>[number];
+export type AdminUebung = InferResponseType<Admin['uebungen'][':id']['$get'], 200>;
+export type UebungFilter = 'upcoming' | 'past' | 'drafts';
 
 /** A refused request; `message` is the API's German text, or a generic one. */
 export class ApiError extends Error {

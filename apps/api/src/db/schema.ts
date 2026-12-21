@@ -2,7 +2,15 @@
 // columns on `user`. Better Auth's `account` table doubles as the identities table:
 // (providerId, accountId) = (provider, OIDC subject).
 import { sql } from 'drizzle-orm';
-import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
 
 const timestamps = {
   createdAt: integer('created_at', { mode: 'timestamp_ms' })
@@ -88,4 +96,49 @@ export const verification = sqliteTable(
     ...timestamps,
   },
   (t) => [index('verification_identifier_idx').on(t.identifier)],
+);
+
+// Our tables. Slug, name and colour of a Stufe are fixed (seeded by a migration).
+export const stufe = sqliteTable('stufe', {
+  id: integer('id').primaryKey(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  color: text('color').notNull(),
+  description: text('description').notNull().default(''),
+  sortOrder: integer('sort_order').notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' }),
+  updatedBy: text('updated_by').references(() => user.id, { onDelete: 'set null' }),
+});
+
+/** Which Stufen a leader may edit. Admins may edit every Stufe without rows here. */
+export const stufeEditors = sqliteTable(
+  'stufe_editors',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    stufeId: integer('stufe_id')
+      .notNull()
+      .references(() => stufe.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.stufeId] })],
+);
+
+/** Leitungsteam entries, entered by hand (not linked to users). */
+export const leiter = sqliteTable(
+  'leiter',
+  {
+    id: integer('id').primaryKey(),
+    stufeId: integer('stufe_id')
+      .notNull()
+      .references(() => stufe.id, { onDelete: 'cascade' }),
+    pfadiname: text('pfadiname').notNull(),
+    role: text('role').notNull().default(''),
+    /** `leiter/<uuid>`; files are `<uploads>/leiter/<uuid>-<width>.webp`. */
+    photoKey: text('photo_key'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    ...timestamps,
+    updatedBy: text('updated_by').references(() => user.id, { onDelete: 'set null' }),
+  },
+  (t) => [index('leiter_stufe_idx').on(t.stufeId, t.sortOrder)],
 );

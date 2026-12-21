@@ -103,6 +103,8 @@ export const stufe = sqliteTable('stufe', {
   id: integer('id').primaryKey(),
   slug: text('slug').notNull().unique(),
   name: text('name').notNull(),
+  /** "Wölfe": for calendar titles ("Wölfe: Übung") and the feed name. */
+  shortName: text('short_name').notNull().default(''),
   color: text('color').notNull(),
   description: text('description').notNull().default(''),
   sortOrder: integer('sort_order').notNull(),
@@ -141,4 +143,40 @@ export const leiter = sqliteTable(
     updatedBy: text('updated_by').references(() => user.id, { onDelete: 'set null' }),
   },
   (t) => [index('leiter_stufe_idx').on(t.stufeId, t.sortOrder)],
+);
+
+/**
+ * Übungen. `date` (YYYY-MM-DD) and the times (HH:MM) are Europe/Zurich wall-clock values, so
+ * 14:00 stays 14:00 across the DST switch; only the .ics feed converts them to UTC.
+ */
+export const uebung = sqliteTable(
+  'uebung',
+  {
+    id: integer('id').primaryKey(),
+    stufeId: integer('stufe_id')
+      .notNull()
+      .references(() => stufe.id, { onDelete: 'cascade' }),
+    date: text('date').notNull(),
+    startTime: text('start_time').notNull(),
+    endTime: text('end_time').notNull(),
+    treffpunkt: text('treffpunkt').notNull().default(''),
+    /** End location; empty = same as the Treffpunkt. */
+    schluss: text('schluss').notNull().default(''),
+    thema: text('thema').notNull().default(''),
+    mitnehmen: text('mitnehmen').notNull().default(''),
+    beschreibung: text('beschreibung').notNull().default(''),
+    status: text('status', { enum: ['draft', 'published', 'cancelled'] })
+      .notNull()
+      .default('draft'),
+    cancelReason: text('cancel_reason'),
+    /** iCalendar SEQUENCE: +1 on every change once the Übung is visible. */
+    sequence: integer('sequence').notNull().default(0),
+    ...timestamps,
+    updatedBy: text('updated_by').references(() => user.id, { onDelete: 'set null' }),
+  },
+  (t) => [
+    index('uebung_stufe_date_idx').on(t.stufeId, t.date),
+    check('uebung_status_check', sql`${t.status} in ('draft', 'published', 'cancelled')`),
+    check('uebung_times_check', sql`${t.endTime} > ${t.startTime}`),
+  ],
 );

@@ -21,3 +21,14 @@ test('the seeded Stufen match the static data the public site still shows', () =
   const rows = db.$client.prepare('select slug, name, color from stufe order by sort_order').all();
   assert.deepEqual(rows, expected);
 });
+
+test('every Stufe has a short name for calendar titles', () => {
+  const db = openDb(':memory:');
+  const rows = db.$client.prepare('select short_name from stufe order by sort_order').all();
+  assert.deepEqual(rows, [
+    { short_name: 'Biber' },
+    { short_name: 'Wölfe' },
+    { short_name: 'Pfader' },
+    { short_name: 'Pios' },
+  ]);
+});

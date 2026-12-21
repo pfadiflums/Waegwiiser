@@ -22,6 +22,20 @@
       "when": 1797860690049,
       "tag": "0002_seed_stufen",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797866419138,
+      "tag": "0003_uebungen",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797866420532,
+      "tag": "0004_stufe_short_names",
+      "breakpoints": true
     }
   ]
 }

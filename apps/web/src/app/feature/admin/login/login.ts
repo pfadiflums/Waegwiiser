@@ -1,7 +1,14 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { STUFEN } from '../../../shared/data/stufen';
 import { Auth } from '../auth';
+
+/** The users the API seeds for the dev login (seedDevUsers in apps/api/src/users.ts). */
+const DEV_USERS = [
+  { email: '', label: 'Dev-Admin' },
+  ...STUFEN.map((s) => ({ email: `dev-${s.slug}@localhost`, label: `Leitung ${s.name}` })),
+];
 
 const MESSAGES: Record<string, string> = {
   signup_disabled: 'Du bist noch nicht freigeschaltet. Melde dich bei der Abteilungsleitung.',
@@ -23,6 +30,8 @@ export class Login {
   /** `?error=` from the MiData callback or the guard. */
   readonly error = input<string>();
   readonly devLogin = environment.devLogin;
+  readonly devUsers = DEV_USERS;
+  readonly devUser = signal('');
   readonly busy = signal(false);
   private readonly failure = signal<string | null>(null);
 
@@ -37,7 +46,7 @@ export class Login {
 
   async loginDev() {
     await this.run(async () => {
-      await this.auth.devLogin();
+      await this.auth.devLogin(this.devUser() || undefined);
       await this.router.navigateByUrl('/admin');
     });
   }

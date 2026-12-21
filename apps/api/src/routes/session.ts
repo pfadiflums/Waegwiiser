@@ -1,15 +1,12 @@
-import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { eq } from 'drizzle-orm';
+import { createRoute, z } from '@hono/zod-openapi';
+import { asc, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 import type { Auth } from '../auth.ts';
 import type { Config } from '../config.ts';
 import type { Db } from '../db/client.ts';
-import { user } from '../db/schema.ts';
+import { stufe, stufeEditors, user } from '../db/schema.ts';
+import { createRouter, ErrorBody, json } from '../http.ts';
 import { MIDATA } from '../users.ts';
-
-const ErrorBody = z
-  .object({ error: z.object({ code: z.string(), message: z.string() }) })
-  .openapi('Error');
 
 const Me = z
   .object({
@@ -17,15 +14,12 @@ const Me = z
     name: z.string(),
     email: z.string(),
     role: z.enum(['admin', 'leader']),
+    /** The Stufen this user may edit (every Stufe for admins). */
+    stufen: z.array(z.object({ slug: z.string(), name: z.string() })),
   })
   .openapi('Me');
 
 const LoginStart = z.object({ url: z.url() }).openapi('LoginStart');
-
-const json = <T extends z.ZodType>(schema: T, description: string) => ({
-  description,
-  content: { 'application/json': { schema } },
-});
 
 const meRoute = createRoute({
   method: 'get',
@@ -60,7 +54,7 @@ function forwardCookies(c: Context, headers: Headers) {
 }
 
 export function sessionRoutes({ auth, config, db }: { auth: Auth; config: Config; db: Db }) {
-  return new OpenAPIHono()
+  return createRouter()
     .openapi(meRoute, async (c) => {
       const { headers, response } = await auth.api.getSession({
         headers: c.req.raw.headers,
@@ -77,7 +71,23 @@ export function sessionRoutes({ auth, config, db }: { auth: Auth; config: Config
       if (!row) {
         return c.json({ error: { code: 'unauthorized', message: 'Not logged in' } }, 401);
       }
-      return c.json(row, 200);
+      const all = db
+        .select({ id: stufe.id, slug: stufe.slug, name: stufe.name })
+        .from(stufe)
+        .orderBy(asc(stufe.sortOrder))
+        .all();
+      const editable = new Set(
+        db
+          .select({ id: stufeEditors.stufeId })
+          .from(stufeEditors)
+          .where(eq(stufeEditors.userId, row.id))
+          .all()
+          .map((r) => r.id),
+      );
+      const stufen = all
+        .filter((s) => row.role === 'admin' || editable.has(s.id))
+        .map(({ slug, name }) => ({ slug, name }));
+      return c.json({ ...row, stufen }, 200);
     })
     .openapi(loginRoute, async (c) => {
       if (!config.midata) {

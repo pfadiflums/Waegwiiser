@@ -1,12 +1,23 @@
-import { OpenAPIHono } from '@hono/zod-openapi';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { OpenAPIHono } from '@hono/zod-openapi';
+import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
-import { createAuth } from './auth.ts';
+import { HTTPException } from 'hono/http-exception';
+import { requireSession, type AdminEnv } from './access.ts';
+import { createAuth, type Auth } from './auth.ts';
 import type { Config } from './config.ts';
 import type { Db } from './db/client.ts';
+import { createRouter } from './http.ts';
+import { MAX_PHOTO_BYTES, PHOTO_WIDTHS } from './photos.ts';
+import { adminStufenRoutes } from './routes/admin-stufen.ts';
+import { adminUserRoutes } from './routes/admin-users.ts';
 import { healthRoutes } from './routes/health.ts';
 import { sessionRoutes } from './routes/session.ts';
+import { publicStufenRoutes } from './routes/stufen.ts';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const PHOTO_FILE = new RegExp(`^[0-9a-f-]{36}-(${PHOTO_WIDTHS.join('|')})\\.webp$`);
 
 export interface AppDeps {
   config: Config;
@@ -15,15 +26,8 @@ export interface AppDeps {
 
 export function createApp({ config, db }: AppDeps) {
   const auth = createAuth({ config, db });
-  const app = new OpenAPIHono({
-    defaultHook: (result, c) => {
-      if (!result.success) {
-        return c.json({ error: { code: 'invalid_request', message: result.error.message } }, 400);
-      }
-    },
-  });
+  const app = createRouter<AdminEnv>();
 
-  // Exactly one origin may make credentialed requests; any other origin gets no CORS headers.
   app.use(
     '/api/*',
     cors({
@@ -35,8 +39,6 @@ export function createApp({ config, db }: AppDeps) {
     }),
   );
 
-  // CSRF: state-changing requests must come from the web origin. Better Auth checks its own
-  // routes against trustedOrigins.
   app.use('/api/*', async (c, next) => {
     if (!SAFE_METHODS.has(c.req.method) && !c.req.path.startsWith('/api/auth/')) {
       if (c.req.header('origin') !== config.webOrigin) {
@@ -46,18 +48,61 @@ export function createApp({ config, db }: AppDeps) {
     await next();
   });
 
+  // Every admin route needs a session; what the user may change is decided per route by
+  // authorize() (access.ts).
+  app.use('/api/admin/*', requireSession(auth, db));
+  app.use(
+    '/api/admin/leiter/:id/photo',
+    bodyLimit({
+      maxSize: MAX_PHOTO_BYTES + 256 * 1024, // multipart overhead; the file itself is checked too
+      onError: (c) =>
+        c.json(
+          { error: { code: 'file_too_large', message: 'Das Foto ist zu gross (höchstens 5 MB).' } },
+          413,
+        ),
+    }),
+  );
+
+  // Uploaded photos. Names are random and never reused, so they can be cached forever.
+  app.get('/files/leiter/:name', async (c) => {
+    const name = c.req.param('name');
+    if (!PHOTO_FILE.test(name)) return c.notFound();
+    try {
+      const data = await readFile(join(config.uploadsDir, 'leiter', name));
+      return c.body(data, 200, {
+        'Content-Type': 'image/webp',
+        'Cache-Control': 'public, max-age=31536000, immutable',
+      });
+    } catch {
+      return c.notFound();
+    }
+  });
+
   app.on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw));
-  app.route('/api', healthRoutes(db));
-  app.route('/api', sessionRoutes({ auth, config, db }));
+  const routes = mountRoutes(app, { auth, config, db });
 
   app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404));
   app.onError((err, c) => {
+    if (err instanceof HTTPException) return err.getResponse();
     console.error(err);
-    return c.json({ error: { code: 'internal', message: 'Internal server error' } }, 500);
+    return c.json({ error: { code: 'internal', message: 'Interner Fehler' } }, 500);
   });
 
-  return Object.assign(app, { auth });
+  return Object.assign(routes, { auth });
 }
+
+// Chained so the route types add up: the web's RPC client is typed from ApiRoutes.
+function mountRoutes(app: OpenAPIHono<AdminEnv>, deps: { auth: Auth; config: Config; db: Db }) {
+  return app
+    .route('/api', healthRoutes(deps.db))
+    .route('/api', sessionRoutes(deps))
+    .route('/api', publicStufenRoutes(deps))
+    .route('/api', adminStufenRoutes(deps))
+    .route('/api', adminUserRoutes(deps));
+}
+
+/** Every route with its request and response types, for `hc<ApiRoutes>()` in apps/web. */
+export type ApiRoutes = ReturnType<typeof mountRoutes>;
 
 export function openApiDocument(app: ReturnType<typeof createApp>) {
   return app.getOpenAPI31Document({

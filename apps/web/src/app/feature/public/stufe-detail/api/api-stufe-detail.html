@@ -1,0 +1,64 @@
+<div class="container bg-app-bg flex flex-col gap-section pb-section">
+  @if (stufe(); as s) {
+    <section class="pt-20 flex flex-col max-md:pt-30">
+      <div class="flex flex-col">
+        <h1
+          class="text-display font-extrabold tracking-widest uppercase m-0"
+          [style.color]="s.primaryColor"
+        >
+          {{ s.name }}
+        </h1>
+        <div
+          class="mt-15 max-w-md text-[20px] leading-6.25 text-dark max-md:mt-7.5 max-md:text-[16px]"
+        >
+          @let c = content();
+          @if (c.state === 'error') {
+            <p role="status">Infos gerade nicht verfügbar. Bitte versuche es später nochmals.</p>
+          } @else if (c.state === 'ok') {
+            <!-- Interpolation escapes the text; whitespace-pre-line keeps its line breaks. -->
+            <p class="whitespace-pre-line">{{ c.value.description }}</p>
+          }
+        </div>
+
+        @if (c.state === 'ok') {
+          @let team = c.value.leitungsteam;
+          @if (team.length) {
+            <section class="mt-15 max-md:mt-7.5" aria-labelledby="leitungsteam">
+              <h2 id="leitungsteam" class="text-heading font-extrabold m-0">Leitungsteam</h2>
+              <ul class="mt-7.5 grid grid-cols-2 gap-7.5 list-none p-0 md:grid-cols-4">
+                @for (leiter of team; track $index) {
+                  <li class="flex flex-col items-center text-center">
+                    @if (leiter.photo; as photo) {
+                      <img
+                        class="size-32 rounded-full object-cover"
+                        [src]="photo.src"
+                        [srcset]="photo.srcset"
+                        sizes="128px"
+                        width="640"
+                        height="640"
+                        loading="lazy"
+                        alt=""
+                      />
+                    } @else {
+                      <span
+                        class="size-32 rounded-full bg-muted text-white text-heading font-extrabold flex items-center justify-center"
+                        aria-hidden="true"
+                        >{{ initials(leiter.pfadiname) }}</span
+                      >
+                    }
+                    <span class="mt-3 font-bold text-dark">{{ leiter.pfadiname }}</span>
+                    @if (leiter.role) {
+                      <span class="text-dark">{{ leiter.role }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        }
+      </div>
+    </section>
+  } @else {
+    <div class="py-25"><p>Stufe nicht gefunden.</p></div>
+  }
+</div>

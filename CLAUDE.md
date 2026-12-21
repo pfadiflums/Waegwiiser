@@ -19,15 +19,18 @@ npm workspaces: `apps/web` (Angular) and `apps/api` (Hono). Run commands from th
 - `npm run images:optimize -w apps/web [files…]`: PNG/JPEG under `apps/web/public/assets/images`
   → WebP variants
 - Web tests: Karma/Jasmine. API tests: `node:test` (`apps/api/test`, incl. a fake MiData).
-- After changing API routes: `npm run openapi -w apps/api` then `npm run api:types -w apps/web`
-  (both outputs are committed; a test and CI check they are current).
+- After changing API routes: `npm run openapi -w apps/api` (the committed `openapi.json` is
+  documentation; a test checks it is current). The web's RPC types come from
+  `apps/api/dist/types` (`tsc -p tsconfig.rpc.json`, git-ignored), emitted automatically before
+  web start/build/test and in watch mode by `npm run dev`.
 - After changing `apps/api/src/db/schema.ts`: `npm run db:generate -w apps/api`; commit the
   migration in `apps/api/drizzle/` (applied on start).
-- Invite a user: `node scripts/invite.ts --midata-id … --email … --name … [--admin]` (in apps/api).
+- Invite a user: `node scripts/invite.ts --midata-id … --email … --name … [--stufe <slug>]… [--admin]`
+  (in apps/api; the same `inviteUser()` as `POST /api/admin/users`).
 
 CI (`.github/workflows/pr-validation.yml`) runs on PRs to `main` and `develop`: lockfile
-registry check, `npm ci`, lint (incl. `tsc` for the API), format check, tests, generated API
-types check, build. Work happens on
+registry check, `npm ci`, lint (incl. `tsc` for the API), format check, tests, build (web and
+API image). Work happens on
 feature branches off `develop`; `main` gets changes via PR. The tag `pre-backend-removal`
 marks the last commit that still had the old admin area and API client.
 
@@ -36,15 +39,27 @@ marks the last commit that still had the old admin area and API client.
 **API** (`apps/api`): `src/config.ts` validates the env (fails closed: no `NODE_ENV` means
 production), `src/auth.ts` holds the Better Auth setup, routes live in `src/routes/` and are
 mounted under `/api` in `src/app.ts` (CORS for `WEB_ORIGIN` only; mutating requests must
-carry that Origin). Endpoints so far: `GET /api/health`, `GET /api/me`, `POST /api/login`,
-`POST /api/logout`, Better Auth under `/api/auth/*`. Deployment files are in `deploy/`;
+carry that Origin). Endpoints: `GET /api/health`, session (`/api/me`, `/api/login`,
+`/api/logout`), Better Auth under `/api/auth/*`, public `GET /api/stufen[/:slug]` (no user
+data), and `/api/admin/*` (Stufe description, Leitungsteam with photos, users). Every
+`/api/admin/*` request needs a session (`requireSession` in `src/access.ts`); every write
+calls `authorize()` there (admin, or editor of the resource's Stufe). A new write route
+must be added to the matrix in `test/permissions.test.ts` (a test checks). Errors are
+`{ error: { code, message } }`; messages meant for users are German. Photos (`src/photos.ts`):
+sharp decodes JPEG/PNG/WebP (no HEIC), square WebP at 320/640 px without metadata, stored in
+`UPLOADS_DIR` (default `uploads` next to the database, i.e. `/data/uploads`, backed up) and
+served by the API under `/files` with immutable caching. Deployment files are in `deploy/`;
 operations in `RUNBOOK.md`.
 
 Paths below are relative to `apps/web/`.
 
-**Admin** (`src/app/feature/admin/`, lazy under `/admin`): login page and a guarded home.
-`requireSession` asks `GET /api/me` on each navigation. API calls go through `API_CLIENT`
-(`core/api/client.ts`, openapi-fetch). Admin styles are a separate `admin.css` bundle
+**Admin** (`src/app/feature/admin/`, lazy under `/admin`): login page, then a shell with
+Stufen list, Stufe editor and (admins only, `requireAdmin`) the users page. `requireSession`
+asks `GET /api/me` on each navigation. API calls go through `API_CLIENT`
+(`core/api/client.ts`, Hono RPC); `ok()` in `admin/api.ts` unwraps a response or throws the
+API's message, `Toasts.save()` runs a write with a busy flag and a toast, `Confirm.ask()`
+asks before deleting. Load data in `ngOnInit` or from `paramMap`, not with `resource()`: any
+Angular core API used in a lazy chunk still lands in the initial bundle (`resource()` ≈ 7 kB). Admin styles are a separate `admin.css` bundle
 (attached by `loadAdminStyles`); `styles.css` excludes the admin folder via `@source not`, so
 the public CSS doesn't grow. Shared tokens are in `src/theme.css`.
 
@@ -56,7 +71,10 @@ formats as `<page> · Pfadi St. Justus Flums`. The Stufe page sets the Stufe nam
 
 **Content** lives in the code. `shared/data/stufen.ts` is the single source for the four
 Stufen (slug, name, colour) plus a placeholder description; the home tiles and the Stufe page
-render from it. The Pfadihaus page embeds a Google Maps iframe and the pfadiheime.ch
+render from it. `environment.stufenSource` (`'static'` in production until phase 6, `'api'` in
+development) makes the `/stufe/:slug` route load either the static page or
+`stufe-detail/api/`, which shows description and Leitungsteam from the API and a calm
+"Infos gerade nicht verfügbar" when the request fails. The Pfadihaus page embeds a Google Maps iframe and the pfadiheime.ch
 occupancy calendar. "Mitglied werden" is a `mailto:` link.
 
 **Styling** (`src/styles.css`, Tailwind v4):
@@ -95,9 +113,13 @@ from `md` to `xl` it scales down (`scale-55`/`scale-70`).
   via Node's type stripping (no build step, no `tsx`); tests use `node:test`.
 - **API**: Hono + SQLite via Drizzle, on our own VPS with Docker Compose and Caddy (HTTPS).
   Nightly off-server backup of the SQLite file (and uploads), an uptime monitor, `RUNBOOK.md`.
-- **Contract**: `@hono/zod-openapi` → `openapi.json` → `openapi-typescript` types +
-  `openapi-fetch` client (`credentials: 'include'`). Never hand-write request/response types
-  that the contract already defines. Everything lives under `/api`.
+- **Contract**: routes defined with `@hono/zod-openapi`; the web uses Hono RPC (`hc<ApiRoutes>`,
+  `credentials: 'include'`) with a type-only import of `ApiRoutes` from the API's emitted
+  declarations (`@waegwiiser/api-types` → `apps/api/dist/types/rpc.d.ts`), so no API code is
+  bundled. Routes must be chained (`.openapi(...).openapi(...)`, `mountRoutes` in `app.ts`) for
+  the types to add up. `openapi.json` is documentation only. Never hand-write request/response
+  types the routes define (use `InferResponseType`/`InferRequestType`). Everything lives under
+  `/api`.
 - **Auth**: Better Auth with MiData (hitobito) as a generic OIDC provider (scopes
   `openid name email`, discovery via `/.well-known/openid-configuration`). MiData is only used
   at login: no MiData tokens are stored. Session = HttpOnly, Secure, `SameSite=Lax` cookie on
@@ -145,6 +167,19 @@ from `md` to `xl` it scales down (`scale-55`/`scale-70`).
 - Signals for state, `computed()` for derived values; `effect()` only to sync with the outside
   world (e.g. the document title), never to load data.
 - Still on `provideZoneChangeDetection` (not zoneless yet).
+
+## Check on upgrades
+
+- **Better Auth** (pinned exactly; read the changelog, run the API tests):
+  - the origin/CSRF check is still on with `advanced.disableOriginCheck: false` (Better Auth
+    disables it by itself in test environments);
+  - `disableSignUp`, `accountLinking.enabled: false` and `updateAccountOnSignIn: false` keep
+    their meaning (tests guard them);
+  - `internalAdapter.createSession` and `setSessionCookie` still exist (dev login).
+- **drizzle-kit**: still pulled in as an optional peer of better-auth? The API Dockerfile
+  deletes it and its tooling after `npm ci`; adjust the list if its dependencies change.
+- **Hono / @hono/zod-openapi**: the web's RPC types still resolve (`npm run build:web`) and
+  stay specific (no `any` in `InferResponseType`).
 
 ## Deliberate decisions: don't "fix"
 

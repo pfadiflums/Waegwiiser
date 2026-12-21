@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { openDb } from '../src/db/client.ts';
-import { InviteConflictError, inviteUser, seedAdmin } from '../src/users.ts';
+import { InviteConflictError, inviteUser, revokeUser, seedAdmin } from '../src/users.ts';
 import { count } from './helpers.ts';
 
 const rows = (db: ReturnType<typeof openDb>) =>
@@ -70,7 +70,17 @@ test('the invite CLI creates a user and refuses duplicates', () => {
   const dir = mkdtempSync(join(tmpdir(), 'waegwiiser-'));
   const script = fileURLToPath(new URL('../scripts/invite.ts', import.meta.url));
   const env = { ...process.env, DATABASE_PATH: join(dir, 'test.db') };
-  const args = ['--midata-id', '42', '--email', 'fuchs@example.ch', '--name', 'Fuchs', '--admin'];
+  const args = [
+    '--midata-id',
+    '42',
+    '--email',
+    'fuchs@example.ch',
+    '--name',
+    'Fuchs',
+    '--admin',
+    '--stufe',
+    'woelfe',
+  ];
   try {
     const out = execFileSync(process.execPath, [script, ...args], { env, encoding: 'utf8' });
     assert.match(out, /Invited Fuchs <fuchs@example.ch> as admin/);
@@ -89,8 +99,28 @@ test('the invite CLI creates a user and refuses duplicates', () => {
         account_id: '42',
       },
     ]);
+    assert.deepEqual(
+      db.$client
+        .prepare('select s.slug from stufe_editors e join stufe s on s.id = e.stufe_id')
+        .all(),
+      [{ slug: 'woelfe' }],
+    );
     db.$client.close();
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('the last admin cannot be revoked, even by someone else', () => {
+  const db = openDb(':memory:');
+  const adminId = inviteUser(db, {
+    midataId: '1',
+    email: 'a@example.ch',
+    name: 'A',
+    role: 'admin',
+  });
+  assert.throws(() => revokeUser(db, adminId, 'another-user'), /letzte Admin-Person/);
+  inviteUser(db, { midataId: '2', email: 'b@example.ch', name: 'B', role: 'admin' });
+  revokeUser(db, adminId, 'another-user');
+  assert.equal(count(db, 'user'), 1);
 });

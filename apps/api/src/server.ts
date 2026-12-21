@@ -2,14 +2,14 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { openDb } from './db/client.ts';
-import { seedAdmin, seedDevAdmin } from './users.ts';
+import { seedAdmin, seedDevUsers } from './users.ts';
 
 const config = loadConfig();
 const db = openDb(config.databasePath);
 if (config.admin) seedAdmin(db, config.admin);
 if (config.devLogin) {
-  seedDevAdmin(db);
-  console.warn('DEV LOGIN ENABLED: anyone reaching this API can log in as the dev admin.');
+  seedDevUsers(db);
+  console.warn('DEV LOGIN ENABLED: anyone reaching this API can log in as any dev user.');
 }
 const app = createApp({ config, db });
 

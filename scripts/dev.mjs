@@ -2,13 +2,25 @@
 import { spawn } from 'node:child_process';
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const children = ['apps/api', 'apps/web'].map((ws) => {
-  const script = ws === 'apps/web' ? 'start' : 'dev';
-  return spawn(npm, ['run', script, '-w', ws], {
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  });
-});
+// API, web, and the API's route types for the web's RPC client (re-emitted on change).
+const commands = [
+  ['run', 'dev', '-w', 'apps/api'],
+  ['run', 'start', '-w', 'apps/web'],
+  [
+    'exec',
+    '-w',
+    'apps/api',
+    '--',
+    'tsc',
+    '-p',
+    'tsconfig.rpc.json',
+    '--watch',
+    '--preserveWatchOutput',
+  ],
+];
+const children = commands.map((args) =>
+  spawn(npm, args, { stdio: 'inherit', shell: process.platform === 'win32' }),
+);
 
 let stopping = false;
 function stop(code = 0) {

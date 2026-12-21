@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { environment } from '../environments/environment';
 
 export const routes: Routes = [
   {
@@ -21,8 +22,16 @@ export const routes: Routes = [
       },
       {
         path: 'stufe/:slug',
+        // 'static' (production until phase 6): placeholder text, no API call. The API variant
+        // is its own chunk, so the static page and the initial bundle stay as they were.
         loadComponent: () =>
-          import('./feature/public/stufe-detail/stufe-detail').then((m) => m.StufeDetailComponent),
+          environment.stufenSource === 'api'
+            ? import('./feature/public/stufe-detail/api/api-stufe-detail').then(
+                (m) => m.ApiStufeDetailComponent,
+              )
+            : import('./feature/public/stufe-detail/stufe-detail').then(
+                (m) => m.StufeDetailComponent,
+              ),
       },
       {
         path: 'abteilung',

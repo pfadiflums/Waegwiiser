@@ -9,16 +9,19 @@ export class Auth {
 
   /** Asks the API who is logged in. Throws if the API is unreachable. */
   async loadUser(): Promise<Me | null> {
-    const { data } = await this.api.GET('/api/me');
-    this.user.set(data ?? null);
-    return data ?? null;
+    const res = await this.api.api.me.$get();
+    const user = res.status === 200 ? await res.json() : null;
+    this.user.set(user);
+    return user;
   }
 
   /** Leaves the page for the MiData login; MiData sends the browser back to /admin. */
   async startLogin(): Promise<void> {
-    const { data, response } = await this.api.POST('/api/login');
-    if (!data) throw new Error(response.status === 503 ? 'login_unavailable' : 'unreachable');
-    window.location.assign(data.url);
+    const res = await this.api.api.login.$post();
+    if (res.status !== 200) {
+      throw new Error(res.status === 503 ? 'login_unavailable' : 'unreachable');
+    }
+    window.location.assign((await res.json()).url);
   }
 
   /** Local development only: Better Auth's dev login endpoint is not part of the contract. */
@@ -33,7 +36,7 @@ export class Auth {
   }
 
   async logout(): Promise<void> {
-    await this.api.POST('/api/logout');
+    await this.api.api.logout.$post();
     this.user.set(null);
   }
 }

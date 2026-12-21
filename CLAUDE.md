@@ -19,8 +19,10 @@ npm workspaces: `apps/web` (Angular) and `apps/api` (Hono). Run commands from th
 - `npm run images:optimize -w apps/web [files…]`: PNG/JPEG under `apps/web/public/assets/images`
   → WebP variants
 - Web tests: Karma/Jasmine. API tests: `node:test` (`apps/api/test`, incl. a fake MiData).
-- After changing API routes: `npm run openapi -w apps/api` then `npm run api:types -w apps/web`
-  (both outputs are committed; a test and CI check they are current).
+- After changing API routes: `npm run openapi -w apps/api` (the committed `openapi.json` is
+  documentation; a test checks it is current). The web's RPC types come from
+  `apps/api/dist/types` (`tsc -p tsconfig.rpc.json`, git-ignored), emitted automatically before
+  web start/build/test and in watch mode by `npm run dev`.
 - After changing `apps/api/src/db/schema.ts`: `npm run db:generate -w apps/api`; commit the
   migration in `apps/api/drizzle/` (applied on start).
 - Invite a user: `node scripts/invite.ts --midata-id … --email … --name … [--admin]` (in apps/api).
@@ -44,7 +46,7 @@ Paths below are relative to `apps/web/`.
 
 **Admin** (`src/app/feature/admin/`, lazy under `/admin`): login page and a guarded home.
 `requireSession` asks `GET /api/me` on each navigation. API calls go through `API_CLIENT`
-(`core/api/client.ts`, openapi-fetch). Admin styles are a separate `admin.css` bundle
+(`core/api/client.ts`, Hono RPC). Admin styles are a separate `admin.css` bundle
 (attached by `loadAdminStyles`); `styles.css` excludes the admin folder via `@source not`, so
 the public CSS doesn't grow. Shared tokens are in `src/theme.css`.
 
@@ -95,9 +97,13 @@ from `md` to `xl` it scales down (`scale-55`/`scale-70`).
   via Node's type stripping (no build step, no `tsx`); tests use `node:test`.
 - **API**: Hono + SQLite via Drizzle, on our own VPS with Docker Compose and Caddy (HTTPS).
   Nightly off-server backup of the SQLite file (and uploads), an uptime monitor, `RUNBOOK.md`.
-- **Contract**: `@hono/zod-openapi` → `openapi.json` → `openapi-typescript` types +
-  `openapi-fetch` client (`credentials: 'include'`). Never hand-write request/response types
-  that the contract already defines. Everything lives under `/api`.
+- **Contract**: routes defined with `@hono/zod-openapi`; the web uses Hono RPC (`hc<ApiRoutes>`,
+  `credentials: 'include'`) with a type-only import of `ApiRoutes` from the API's emitted
+  declarations (`@waegwiiser/api-types` → `apps/api/dist/types/rpc.d.ts`), so no API code is
+  bundled. Routes must be chained (`.openapi(...).openapi(...)`, `mountRoutes` in `app.ts`) for
+  the types to add up. `openapi.json` is documentation only. Never hand-write request/response
+  types the routes define (use `InferResponseType`/`InferRequestType`). Everything lives under
+  `/api`.
 - **Auth**: Better Auth with MiData (hitobito) as a generic OIDC provider (scopes
   `openid name email`, discovery via `/.well-known/openid-configuration`). MiData is only used
   at login: no MiData tokens are stored. Session = HttpOnly, Secure, `SameSite=Lax` cookie on

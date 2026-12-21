@@ -16,7 +16,10 @@ describe('requireSession', () => {
   beforeEach(() => {
     get = jasmine.createSpy('GET');
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: API_CLIENT, useValue: { GET: get } }],
+      providers: [
+        provideRouter([]),
+        { provide: API_CLIENT, useValue: { api: { me: { $get: get } } } },
+      ],
     });
   });
 
@@ -28,14 +31,16 @@ describe('requireSession', () => {
 
   it('lets a logged-in user through and stores the user', async () => {
     const me: Me = { id: '1', name: 'Fuchs', email: 'fuchs@example.ch', role: 'leader' };
-    get.and.resolveTo({ data: me });
+    get.and.resolveTo(Response.json(me));
     expect(await run()).toBeTrue();
-    expect(get).toHaveBeenCalledWith('/api/me');
+    expect(get).toHaveBeenCalled();
     expect(TestBed.inject(Auth).user()).toEqual(me);
   });
 
   it('sends the browser to the login page without a session', async () => {
-    get.and.resolveTo({ error: { error: { code: 'unauthorized', message: '' } } });
+    get.and.resolveTo(
+      Response.json({ error: { code: 'unauthorized', message: '' } }, { status: 401 }),
+    );
     expect(url(await run())).toBe('/admin/login');
     expect(TestBed.inject(Auth).user()).toBeNull();
   });

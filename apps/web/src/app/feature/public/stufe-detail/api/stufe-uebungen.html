@@ -1,0 +1,88 @@
+<section class="mt-15 max-md:mt-7.5" aria-labelledby="uebungen">
+  <h2 id="uebungen" class="text-heading font-extrabold m-0">Nächste Übungen</h2>
+  @let u = uebungen();
+  @if (u.state === 'error') {
+    <p class="mt-4 text-dark" role="status">
+      Die Übungen sind gerade nicht verfügbar. Bitte versuche es später nochmals.
+    </p>
+  } @else if (u.state === 'ok') {
+    @if (u.value.length === 0) {
+      <p class="mt-4 text-dark">Zurzeit sind keine Übungen geplant.</p>
+    } @else {
+      <ul class="mt-6 flex flex-col gap-6 list-none p-0 max-w-2xl">
+        @for (uebung of showAll() ? u.value : u.value.slice(0, preview); track $index) {
+          <li class="border-l-4 pl-4" [class]="uebung.cancelled ? 'border-red-700' : 'border-dark'">
+            <p class="font-bold text-dark" [class.line-through]="uebung.cancelled">
+              {{ formatDate(uebung.date) }}, {{ uebung.startTime }}–{{ uebung.endTime }} Uhr
+            </p>
+            @if (uebung.cancelled) {
+              <p class="font-bold text-red-700">
+                Fällt aus{{ uebung.cancelReason ? ': ' + uebung.cancelReason : '' }}
+              </p>
+            } @else {
+              @if (uebung.thema) {
+                <p class="text-dark">{{ uebung.thema }}</p>
+              }
+              <dl class="mt-1 text-dark grid grid-cols-[auto_1fr] gap-x-3">
+                @if (uebung.treffpunkt) {
+                  <dt class="font-bold">Treffpunkt</dt>
+                  <dd class="m-0">{{ uebung.treffpunkt }}</dd>
+                }
+                @if (uebung.schluss) {
+                  <dt class="font-bold">Schluss</dt>
+                  <dd class="m-0">{{ uebung.schluss }}</dd>
+                }
+                @if (uebung.mitnehmen) {
+                  <dt class="font-bold">Mitnehmen</dt>
+                  <dd class="m-0 whitespace-pre-line">{{ uebung.mitnehmen }}</dd>
+                }
+              </dl>
+              @if (uebung.beschreibung) {
+                <p class="mt-1 text-dark whitespace-pre-line">{{ uebung.beschreibung }}</p>
+              }
+            }
+          </li>
+        }
+      </ul>
+      @if (u.value.length > preview) {
+        <button
+          type="button"
+          class="mt-6 font-bold text-dark underline hover:no-underline focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black"
+          [attr.aria-expanded]="showAll()"
+          (click)="showAll.set(!showAll())"
+        >
+          {{ showAll() ? 'Weniger anzeigen' : 'Alle anzeigen (' + u.value.length + ')' }}
+        </button>
+      }
+    }
+  }
+</section>
+
+<section class="mt-15 max-md:mt-7.5" aria-labelledby="kalender">
+  <h2 id="kalender" class="text-heading font-extrabold m-0">Kalender abonnieren</h2>
+  <div class="mt-6 flex flex-wrap gap-3">
+    <a
+      [href]="links().webcal"
+      class="inline-flex min-h-12 items-center rounded-full border-[3px] border-black px-6 font-bold uppercase tracking-widest text-[14px] hover:bg-black hover:text-app-bg focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black transition-colors"
+      >iPhone / Mac</a
+    >
+    <a
+      [href]="links().google"
+      target="_blank"
+      rel="noopener"
+      class="inline-flex min-h-12 items-center rounded-full border-[3px] border-black px-6 font-bold uppercase tracking-widest text-[14px] hover:bg-black hover:text-app-bg focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black transition-colors"
+      >In Google Kalender öffnen</a
+    >
+    <button
+      type="button"
+      class="inline-flex min-h-12 items-center rounded-full border-[3px] border-black px-6 font-bold uppercase tracking-widest text-[14px] hover:bg-black hover:text-app-bg focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-black transition-colors"
+      (click)="copy()"
+    >
+      {{ copied() ? 'Adresse kopiert' : 'Adresse kopieren' }}
+    </button>
+  </div>
+  <p class="mt-4 text-dark max-w-2xl">
+    Änderungen erscheinen im Kalender je nach App erst nach ein paar Stunden.<br />
+    Aktuell ist immer diese Website.
+  </p>
+</section>

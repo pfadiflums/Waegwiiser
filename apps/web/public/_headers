@@ -1,0 +1,11 @@
+# Cloudflare static assets headers (https://developers.cloudflare.com/workers/static-assets/headers/)
+
+# Not content-hashed (attached at runtime by loadAdminStyles): always revalidate.
+/admin.css
+  Cache-Control: no-cache
+
+# Keep the admin area out of search engines.
+/admin
+  X-Robots-Tag: noindex
+/admin/*
+  X-Robots-Tag: noindex

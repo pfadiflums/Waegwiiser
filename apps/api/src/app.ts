@@ -11,10 +11,12 @@ import type { Db } from './db/client.ts';
 import { createRouter } from './http.ts';
 import { MAX_PHOTO_BYTES, PHOTO_WIDTHS } from './photos.ts';
 import { adminStufenRoutes } from './routes/admin-stufen.ts';
+import { adminUebungenRoutes } from './routes/admin-uebungen.ts';
 import { adminUserRoutes } from './routes/admin-users.ts';
 import { healthRoutes } from './routes/health.ts';
 import { sessionRoutes } from './routes/session.ts';
 import { publicStufenRoutes } from './routes/stufen.ts';
+import { publicUebungenRoutes } from './routes/uebungen.ts';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const PHOTO_FILE = new RegExp(`^[0-9a-f-]{36}-(${PHOTO_WIDTHS.join('|')})\\.webp$`);
@@ -98,7 +100,9 @@ function mountRoutes(app: OpenAPIHono<AdminEnv>, deps: { auth: Auth; config: Con
     .route('/api', sessionRoutes(deps))
     .route('/api', publicStufenRoutes(deps))
     .route('/api', adminStufenRoutes(deps))
-    .route('/api', adminUserRoutes(deps));
+    .route('/api', adminUserRoutes(deps))
+    .route('/api', publicUebungenRoutes(deps))
+    .route('/api', adminUebungenRoutes(deps));
 }
 
 /** Every route with its request and response types, for `hc<ApiRoutes>()` in apps/web. */

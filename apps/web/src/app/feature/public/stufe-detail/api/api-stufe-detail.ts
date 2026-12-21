@@ -6,6 +6,7 @@ import { catchError, from, map, of, startWith, switchMap } from 'rxjs';
 import { API_CLIENT } from '../../../../core/api/client';
 import { findStufe } from '../../../../shared/data/stufen';
 import { initials } from '../../../../shared/utils/initials';
+import { StufeUebungenComponent } from './stufe-uebungen';
 
 /**
  * The Stufe page with description and Leitungsteam from the API (stufenSource 'api'). Name and
@@ -15,6 +16,7 @@ import { initials } from '../../../../shared/utils/initials';
 @Component({
   selector: 'app-api-stufe-detail',
   templateUrl: './api-stufe-detail.html',
+  imports: [StufeUebungenComponent],
 })
 export class ApiStufeDetailComponent {
   private readonly api = inject(API_CLIENT);

@@ -15,7 +15,19 @@ describe('ApiStufeDetailComponent', () => {
     else get.and.rejectWith(new TypeError('Failed to fetch'));
     TestBed.configureTestingModule({
       providers: [
-        { provide: API_CLIENT, useValue: { api: { stufen: { ':slug': { $get: get } } } } },
+        {
+          provide: API_CLIENT,
+          useValue: {
+            api: {
+              stufen: {
+                ':slug': {
+                  $get: get,
+                  uebungen: { $get: async () => ({ status: 200, json: async () => [] }) },
+                },
+              },
+            },
+          },
+        },
         {
           provide: ActivatedRoute,
           useValue: { paramMap: of(convertToParamMap({ slug: 'woelfe' })) },

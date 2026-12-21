@@ -12,7 +12,9 @@ interface Question {
   title: string;
   message: string;
   confirm: string;
-  resolve: (yes: boolean) => void;
+  /** With a text field (e.g. a reason): label and maximum length. */
+  input?: { label: string; maxLength: number };
+  resolve: (answer: string | null) => void;
 }
 
 /** Asks before destructive actions, with a native <dialog> (focus trap, Esc to cancel). */
@@ -20,14 +22,23 @@ interface Question {
 export class Confirm {
   readonly question = signal<Question | null>(null);
 
-  ask(title: string, message: string, confirm = 'Löschen'): Promise<boolean> {
-    this.question()?.resolve(false);
-    return new Promise((resolve) => this.question.set({ title, message, confirm, resolve }));
+  async ask(title: string, message: string, confirm = 'Löschen'): Promise<boolean> {
+    return (await this.open({ title, message, confirm })) !== null;
   }
 
-  answer(yes: boolean) {
-    this.question()?.resolve(yes);
+  /** Like ask(), with a text field; resolves to its (trimmed) text, or null when cancelled. */
+  prompt(title: string, message: string, confirm: string, input: Question['input']) {
+    return this.open({ title, message, confirm, input });
+  }
+
+  answer(value: string | null) {
+    this.question()?.resolve(value);
     this.question.set(null);
+  }
+
+  private open(question: Omit<Question, 'resolve'>) {
+    this.question()?.resolve(null);
+    return new Promise<string | null>((resolve) => this.question.set({ ...question, resolve }));
   }
 }
 
@@ -38,19 +49,28 @@ export class Confirm {
       #dialog
       class="m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl bg-white p-6 text-dark shadow-xl backdrop:bg-dark/50"
       aria-labelledby="confirm-title"
-      (close)="confirm.answer(false)"
+      (close)="confirm.answer(null)"
     >
       @if (confirm.question(); as q) {
-        <h2 id="confirm-title" class="text-lg font-semibold">{{ q.title }}</h2>
-        <p class="mt-2 text-sm">{{ q.message }}</p>
-        <div class="mt-6 flex flex-wrap justify-end gap-3">
-          <button type="button" class="btn btn-secondary" (click)="confirm.answer(false)">
-            Abbrechen
-          </button>
-          <button type="button" class="btn btn-danger" (click)="confirm.answer(true)">
-            {{ q.confirm }}
-          </button>
-        </div>
+        <form method="dialog" (submit)="submit($event, reason.value)">
+          <h2 id="confirm-title" class="text-lg font-semibold">{{ q.title }}</h2>
+          <p class="mt-2 text-sm">{{ q.message }}</p>
+          <label class="label mt-4" [class.hidden]="!q.input">
+            {{ q.input?.label }}
+            <textarea
+              #reason
+              class="field"
+              rows="2"
+              [maxLength]="q.input?.maxLength ?? 0"
+            ></textarea>
+          </label>
+          <div class="mt-6 flex flex-wrap justify-end gap-3">
+            <button type="button" class="btn btn-secondary" (click)="confirm.answer(null)">
+              Abbrechen
+            </button>
+            <button type="submit" class="btn btn-danger">{{ q.confirm }}</button>
+          </div>
+        </form>
       }
     </dialog>
   `,
@@ -66,5 +86,10 @@ export class ConfirmDialogComponent {
       if (this.confirm.question() && !el.open) el.showModal();
       if (!this.confirm.question() && el.open) el.close();
     });
+  }
+
+  protected submit(event: Event, reason: string) {
+    event.preventDefault();
+    this.confirm.answer(reason.trim());
   }
 }

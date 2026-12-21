@@ -117,14 +117,14 @@ fight Better Auth's own lookup. The token columns stay but are always `NULL` (se
 
 ### Our tables
 
-| Table        | Fields and constraints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stufe`      | `id` int PK, `slug` text not null unique, `name` text not null, `color` text not null (`#rrggbb`), `description` text not null default `''`, `sortOrder` int not null, `updatedAt`, `updatedBy`. Seeded with the four Stufen from `shared/data/stufen.ts`; slug, name and colour are not editable through the API.                                                                                                                                                                                                                                                                                    |
-| `user_stufe` | `userId` → user cascade, `stufeId` → stufe cascade, PK (`userId`, `stufeId`). Which Stufen a leader may edit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `leiter`     | `id` int PK, `stufeId` → stufe cascade, `pfadiName` text not null, `role` text not null default `''` (e.g. "Stufenleitung"), `photoKey` text, `sortOrder` int not null default 0, `createdAt`, `updatedAt`, `updatedBy`. Entered by hand; not linked to `user`.                                                                                                                                                                                                                                                                                                                                       |
-| `uebung`     | `id` int PK, `stufeId` → stufe cascade, `date` text not null, `startTime` text not null, `endTime` text not null (check `endTime > startTime`), `startLocation` text not null default `''`, `endLocation` text (null = same as start), `motto` text not null default `''`, `tenue` text not null default `''`, `bring` text not null default `''`, `notes` text not null default `''`, `status` text not null default `'draft'` check in (`draft`,`published`,`cancelled`), `cancelReason` text, `sequence` int not null default 0, `createdAt`, `updatedAt`, `updatedBy`. Index (`stufeId`, `date`). |
-| `lager`      | `id` int PK, `stufeId` → stufe set null (null = Abteilungslager), `slug` text not null unique, `title` text not null, `startDate` text not null, `endDate` text not null (check `endDate >= startDate`), `location` text not null default `''`, `description` text not null default `''`, `signupUrl` text (https only), `signupUntil` text, `coverKey` text, `published` int not null default 0, `createdAt`, `updatedAt`, `updatedBy`.                                                                                                                                                              |
-| `album`      | `id` int PK, `stufeId` → stufe set null, `title` text not null, `date` text not null, `url` text not null (https only), `coverKey` text, `createdAt`, `updatedAt`, `updatedBy`. Visible as soon as it exists.                                                                                                                                                                                                                                                                                                                                                                                         |
+| Table        | Fields and constraints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stufe`      | `id` int PK, `slug` text not null unique, `name` text not null, `color` text not null (`#rrggbb`), `description` text not null default `''`, `sortOrder` int not null, `updatedAt`, `updatedBy`. Seeded with the four Stufen from `shared/data/stufen.ts`; slug, name and colour are not editable through the API.                                                                                                                                                                                                                                  |
+| `user_stufe` | `userId` → user cascade, `stufeId` → stufe cascade, PK (`userId`, `stufeId`). Which Stufen a leader may edit.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `leiter`     | `id` int PK, `stufeId` → stufe cascade, `pfadiName` text not null, `role` text not null default `''` (e.g. "Stufenleitung"), `photoKey` text, `sortOrder` int not null default 0, `createdAt`, `updatedAt`, `updatedBy`. Entered by hand; not linked to `user`.                                                                                                                                                                                                                                                                                     |
+| `uebung`     | `id` int PK, `stufeId` → stufe cascade, `date` text (YYYY-MM-DD), `startTime`/`endTime` text (HH:MM, check `endTime > startTime`), `treffpunkt` (≤ 100), `schluss` (≤ 100, empty = same as Treffpunkt), `thema` (≤ 80), `mitnehmen` (≤ 500), `beschreibung` (≤ 2000), all text not null default `''`; `status` `draft`/`published`/`cancelled` (default draft), `cancelReason` text (≤ 200), `sequence` int default 0, `createdAt`, `updatedAt`, `updatedBy`. Index (`stufeId`, `date`). `stufe.shortName` ("Wölfe") names the feed and its events. |
+| `lager`      | `id` int PK, `stufeId` → stufe set null (null = Abteilungslager), `slug` text not null unique, `title` text not null, `startDate` text not null, `endDate` text not null (check `endDate >= startDate`), `location` text not null default `''`, `description` text not null default `''`, `signupUrl` text (https only), `signupUntil` text, `coverKey` text, `published` int not null default 0, `createdAt`, `updatedAt`, `updatedBy`.                                                                                                            |
+| `album`      | `id` int PK, `stufeId` → stufe set null, `title` text not null, `date` text not null, `url` text not null (https only), `coverKey` text, `createdAt`, `updatedAt`, `updatedBy`. Visible as soon as it exists.                                                                                                                                                                                                                                                                                                                                       |
 
 Text fields are plain text, rendered with `white-space: pre-line`. No HTML, no Markdown (open
 question 11).
@@ -245,7 +245,7 @@ resource's Stufe), **admin**.
 | GET    | `/api/health`                        | `{ ok: true, db: true }`; 503 if the DB query fails                                                                |
 | GET    | `/api/stufen`                        | `[{ slug, name, color }]` ordered by `sortOrder`                                                                   |
 | GET    | `/api/stufen/:slug`                  | `{ slug, name, color, description, leitungsteam: [{ pfadiName, role, photo? }] }` (photo = `{ src, srcset }` URLs) |
-| GET    | `/api/stufen/:slug/uebungen?limit=3` | upcoming (date ≥ today in Zurich) published **and** cancelled Übungen, ascending; no drafts. `limit` max 20        |
+| GET    | `/api/stufen/:slug/uebungen?limit=3` | upcoming (date ≥ today in Zurich) published **and** cancelled Übungen, ascending; no drafts. `limit` 1–100         |
 | GET    | `/api/stufen/:slug/kalender.ics`     | iCalendar feed (section 6)                                                                                         |
 | GET    | `/api/lager`                         | published Lager whose `endDate` ≥ today, ascending: `[{ slug, title, stufe?, startDate, endDate, cover? }]`        |
 | GET    | `/api/lager/:slug`                   | full Lager if published, else 404                                                                                  |
@@ -289,16 +289,18 @@ so the typed client covers it.
 
 ### Übungen
 
-| Method | Path                                         | Who   | Request / response                                                                                          |
-| ------ | -------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
-| GET    | `/api/admin/uebungen?stufeId&from&to&status` | stufe | list (leaders only see their Stufen)                                                                        |
-| POST   | `/api/admin/stufen/:id/uebungen`             | stufe | one Übung (all fields) → 201, status `draft`                                                                |
-| POST   | `/api/admin/stufen/:id/uebungen/series`      | stufe | see section 5; `dryRun: true` returns the plan without writing                                              |
-| PATCH  | `/api/admin/uebungen/:id`                    | stufe | any field except `status`; editing a published or cancelled Übung increments `sequence`                     |
-| POST   | `/api/admin/uebungen/publish`                | stufe | `{ ids }` drafts → published (all ids must be drafts the caller may edit, else 403/409 and nothing changes) |
-| POST   | `/api/admin/uebungen/:id/cancel`             | stufe | `{ reason? }` published → cancelled, `sequence + 1`                                                         |
-| POST   | `/api/admin/uebungen/:id/restore`            | stufe | cancelled → published, `sequence + 1`                                                                       |
-| DELETE | `/api/admin/uebungen/:id`                    | stufe | drafts only (published ones are cancelled instead, so calendars learn about it); 409 otherwise              |
+| Method | Path                                                             | Who   | Request / response                                                                                     |
+| ------ | ---------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------ |
+| GET    | `/api/admin/stufen/:slug/uebungen?filter=upcoming\|past\|drafts` | stufe | upcoming and past exclude drafts; past is newest first                                                 |
+| GET    | `/api/admin/uebungen/:id`                                        | stufe | one Übung, for the edit form                                                                           |
+| POST   | `/api/admin/stufen/:slug/uebungen`                               | stufe | one Übung → 201, status `draft`                                                                        |
+| POST   | `/api/admin/stufen/:slug/uebungen/series/preview`                | stufe | section 5: the dates, nothing saved                                                                    |
+| POST   | `/api/admin/stufen/:slug/uebungen/series`                        | stufe | same input plus `skip` (dates removed in the preview) → 201, drafts                                    |
+| PATCH  | `/api/admin/uebungen/:id`                                        | stufe | only the fields sent, never `status`; `sequence + 1` unless it is a draft                              |
+| POST   | `/api/admin/uebungen/publish`                                    | stufe | `{ ids }` drafts → published; all must be drafts the caller may edit, else 403/409 and nothing changes |
+| POST   | `/api/admin/uebungen/:id/cancel`                                 | stufe | `{ reason? }` published → cancelled, `sequence + 1`                                                    |
+| POST   | `/api/admin/uebungen/:id/uncancel`                               | stufe | cancelled → published, reason cleared, `sequence + 1`                                                  |
+| DELETE | `/api/admin/uebungen/:id`                                        | stufe | drafts only (published ones are cancelled instead, so calendars learn about it); 409 otherwise         |
 
 ### Lager and albums
 
@@ -334,66 +336,61 @@ so the typed client covers it.
 
 ## 5. "Create series"
 
-Request to `POST /api/admin/stufen/:id/uebungen/series`:
+Input (`POST …/uebungen/series/preview` and `…/series`):
 
 ```json
 {
   "weekday": 6,
-  "startTime": "14:00",
-  "endTime": "17:00",
+  "interval": 1,
   "from": "2027-01-09",
   "to": "2027-06-26",
-  "exceptions": [
-    { "from": "2027-02-13", "to": "2027-02-27" },
-    { "from": "2027-04-17", "to": "2027-04-17" }
-  ],
-  "defaults": { "startLocation": "Pfadihaus", "endLocation": null, "tenue": "", "bring": "" },
-  "dryRun": true
+  "startTime": "14:00",
+  "endTime": "17:00",
+  "treffpunkt": "Pfadihaus",
+  "schluss": "",
+  "mitnehmen": "Znüni",
+  "exceptions": [{ "from": "2027-02-06", "to": "2027-02-21" }, { "from": "2027-05-15" }]
 }
 ```
 
-- `weekday` is ISO (1 = Monday … 7 = Sunday). `from` and `to` are inclusive. Exceptions are
-  inclusive date ranges (a single day is `from = to`), so school holidays are one entry.
-- **Algorithm:** pure function in `lib/series.ts`. Dates are handled as calendar dates (a
-  `Date` at UTC midnight used only for day arithmetic), never as instants, so DST cannot shift
-  them. Start at the first matching weekday ≥ `from`, step 7 days until > `to`. For each date:
-  skip with reason `exception` if it falls in an exception range, skip with reason `exists` if
-  the Stufe already has an Übung (any status) on that date, else plan a draft.
-- **Limits:** `to - from` ≤ 400 days and at most 60 planned Übungen, else 422. `from ≤ to`.
-- **Response:** `{ planned: [{ date }], skipped: [{ date, reason }] }`. With `dryRun: false` the
-  planned rows are inserted in one transaction and returned as `created`.
-- The admin UI calls it with `dryRun: true` first, shows the list, then submits for real. All
-  created Übungen are drafts; leaders fill in mottos and then publish in bulk.
+- `weekday` is ISO (1 = Monday … 7 = Sunday), `interval` 1 or 2 weeks. `from`, `to` and the
+  exception ranges are inclusive; a single day has no `to`.
+- **Algorithm:** pure function in `src/series.ts`. Dates are calendar dates (a `Date` at UTC
+  midnight only for day arithmetic), never instants, so DST cannot shift them. Start at the
+  first matching weekday ≥ `from`, step 7 × `interval` days until > `to`; skip dates in an
+  exception (`exception`) or with an existing Übung of the Stufe (`exists`).
+- **Limits:** at most 60 dates and a range of at most 731 days (that one only bounds the
+  loop), `from ≤ to`; otherwise 422 with a German message.
+- **Response:** the preview returns `{ dates, skipped: [{ date, reason }] }`. The create call
+  takes the same input plus `skip` (dates the editor removed) and inserts the rest as drafts in
+  one transaction. Leaders then add themes and publish in bulk.
 
-**Time zone.** Every date and time is Europe/Zurich wall-clock time, stored as text, so "14:00"
-stays 14:00 across the DST switch. Conversions happen only in two places:
-"today" for public lists (`Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich' })`, independent
-of the server's TZ) and the `.ics` output, which uses `TZID=Europe/Zurich` with an embedded
-`VTIMEZONE`, so calendar apps do the DST math.
+**Time zone.** Dates and times are Europe/Zurich wall-clock values stored as text, so "14:00"
+stays 14:00 across the DST switch. Conversions happen only for "today" (`todayInZurich()`) and
+in the .ics feed (`zurichToUtc()` with `Intl.DateTimeFormat`, no date library), both in
+`src/time.ts`.
 
 ## 6. The .ics feed
 
 - **URL:** `https://api.st-justus.ch/api/stufen/<slug>/kalender.ics`. The Stufe page links it as
-  `webcal://…` ("Kalender abonnieren") and as https for copying.
-- **Content:** published and cancelled Übungen of the Stufe from 180 days ago onwards; drafts
-  never. Hand-written generator (≈100 lines) in `lib/ics.ts`, no dependency (**Proposal**;
-  `ical-generator` would be the alternative).
-- **Calendar properties:** `VERSION:2.0`, `PRODID:-//Pfadi St. Justus Flums//Waegwiiser//DE`,
-  `CALSCALE:GREGORIAN`, `METHOD:PUBLISH`, `X-WR-CALNAME:Pfadi Flums – <Stufe>`,
-  `X-WR-TIMEZONE:Europe/Zurich`, `REFRESH-INTERVAL;VALUE=DURATION:PT6H`, `X-PUBLISHED-TTL:PT6H`,
-  plus a static `VTIMEZONE` for Europe/Zurich (CET/CEST rules).
-- **Per event:** `UID:uebung-<id>@st-justus.ch` (stable forever), `DTSTAMP` and `LAST-MODIFIED`
-  (from `updatedAt`, UTC), `SEQUENCE:<sequence>`, `DTSTART;TZID=Europe/Zurich:<date>T<start>00`,
-  `DTEND;TZID=Europe/Zurich:<date>T<end>00`, `SUMMARY` (motto, else "Übung <Stufe>"; prefixed
-  "Abgesagt: " when cancelled), `LOCATION` (start location), `DESCRIPTION` (Antreten,
-  Abtreten, Tenue, Mitnehmen, Bemerkungen, cancel reason), `STATUS:CONFIRMED` or
-  `STATUS:CANCELLED`, `URL:https://st-justus.ch/stufe/<slug>`.
-- **Format details:** CRLF line endings, text escaping (`\\`, `\;`, `\,`, `\n`), lines folded at
-  75 **octets** (UTF-8, umlauts count double).
+  `webcal://…` (Apple), as a Google Calendar link (`calendar/render?cid=<webcal URL>`) and as
+  https for copying.
+- **Content:** published and cancelled Übungen of the Stufe from 60 days ago on; drafts never.
+  Hand-written generator in `src/ics.ts`; tests parse it with `ical.js` (devDependency).
+- **Calendar properties:** `VERSION:2.0`, `PRODID`, `CALSCALE:GREGORIAN`, `METHOD:PUBLISH`,
+  `X-WR-CALNAME:Pfadi St. Justus – <Kurzname>`, `X-WR-CALDESC`,
+  `REFRESH-INTERVAL;VALUE=DURATION:PT1H`, `X-PUBLISHED-TTL:PT1H`.
+- **Per event:** `UID:uebung-<id>@st-justus.ch` (stable forever), `DTSTAMP` and
+  `LAST-MODIFIED` from `updatedAt` (so the body only changes with an Übung), `SEQUENCE`,
+  `DTSTART`/`DTEND` in UTC (no `VTIMEZONE` needed), `SUMMARY` "Wölfe: <Thema or Übung>"
+  (prefixed "Abgesagt: " when cancelled), `LOCATION` = Treffpunkt, `DESCRIPTION` (time,
+  Treffpunkt, Schluss, Mitnehmen, cancel reason, Beschreibung, link to the Stufe page),
+  `STATUS:CONFIRMED` or `STATUS:CANCELLED`, `URL`.
+- **Format:** CRLF line endings, text escaping (`\\`, `\;`, `\,`, `\n`), lines folded at 75
+  octets without splitting a UTF-8 character.
 - **Headers:** `Content-Type: text/calendar; charset=utf-8`,
   `Content-Disposition: inline; filename="<slug>.ics"`, `Cache-Control: public, max-age=900`,
-  `ETag` (hash of the body) with `304` on `If-None-Match`, `Last-Modified` = newest `updatedAt`.
-  Unknown slug → 404.
+  `ETag` (hash of the body) with `304` on `If-None-Match`. Unknown slug → 404.
 
 ## 7. File uploads
 

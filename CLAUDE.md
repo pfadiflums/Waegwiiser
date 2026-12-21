@@ -41,7 +41,11 @@ production), `src/auth.ts` holds the Better Auth setup, routes live in `src/rout
 mounted under `/api` in `src/app.ts` (CORS for `WEB_ORIGIN` only; mutating requests must
 carry that Origin). Endpoints: `GET /api/health`, session (`/api/me`, `/api/login`,
 `/api/logout`), Better Auth under `/api/auth/*`, public `GET /api/stufen[/:slug]` (no user
-data), and `/api/admin/*` (Stufe description, Leitungsteam with photos, users). Every
+data), public Übungen and the `.ics` feed per Stufe (`/api/stufen/:slug/uebungen`,
+`/api/stufen/:slug/kalender.ics`), and `/api/admin/*` (Stufe description, Leitungsteam with
+photos, Übungen with series, users). Übung dates and times are Europe/Zurich wall-clock text;
+only `src/time.ts` converts (no date library). Every change to a published or cancelled Übung
+increments its `sequence` (`nextSequence()` in `src/uebungen.ts`). Every
 `/api/admin/*` request needs a session (`requireSession` in `src/access.ts`); every write
 calls `authorize()` there (admin, or editor of the resource's Stufe). A new write route
 must be added to the matrix in `test/permissions.test.ts` (a test checks). Errors are
@@ -73,8 +77,8 @@ formats as `<page> · Pfadi St. Justus Flums`. The Stufe page sets the Stufe nam
 Stufen (slug, name, colour) plus a placeholder description; the home tiles and the Stufe page
 render from it. `environment.stufenSource` (`'static'` in production until phase 6, `'api'` in
 development) makes the `/stufe/:slug` route load either the static page or
-`stufe-detail/api/`, which shows description and Leitungsteam from the API and a calm
-"Infos gerade nicht verfügbar" when the request fails. The Pfadihaus page embeds a Google Maps iframe and the pfadiheime.ch
+`stufe-detail/api/`, which shows description, Leitungsteam, the next Übungen and the calendar
+subscription from the API, and a calm "Infos gerade nicht verfügbar" when a request fails. The Pfadihaus page embeds a Google Maps iframe and the pfadiheime.ch
 occupancy calendar. "Mitglied werden" is a `mailto:` link.
 
 **Styling** (`src/styles.css`, Tailwind v4):

@@ -14,8 +14,17 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: .nvmrc
           cache: 'npm'
+
+      # A local install through a private mirror writes its host into the lockfile,
+      # which npm ci here cannot reach. Every package must resolve from the public registry.
+      - name: Check lockfile registry
+        run: |
+          if grep -E '"resolved": "[a-z+]+://' package-lock.json | grep -vE '"resolved": "https://registry\.npmjs\.org/'; then
+            echo "::error file=package-lock.json::package-lock.json resolves packages from a registry other than registry.npmjs.org"
+            exit 1
+          fi
 
       - name: Install dependencies
         run: npm ci
@@ -23,8 +32,20 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Check formatting
+        run: npm run format:check
+
       - name: Run tests
-        run: npm run test:ci -- --watch=false --browsers=ChromeHeadless
+        run: npm test
+
+      # The API tests check openapi.json against the routes; this checks the web types against it.
+      - name: Check generated API types
+        run: |
+          npm run api:types -w apps/web
+          git diff --exit-code -- apps/web/src/app/core/api/schema.d.ts
 
       - name: Build
-        run: npx ng build --configuration production
+        run: npm run build
+
+      - name: Build API image
+        run: docker build -f apps/api/Dockerfile -t waegwiiser-api:ci .

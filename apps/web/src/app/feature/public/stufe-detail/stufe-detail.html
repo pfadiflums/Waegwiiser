@@ -1,0 +1,21 @@
+<div class="container bg-app-bg flex flex-col gap-section pb-section">
+  @if (stufe(); as s) {
+    <section class="pt-20 flex flex-col max-md:pt-30">
+      <div class="flex flex-col">
+        <h1
+          class="text-display font-extrabold tracking-widest uppercase m-0"
+          [style.color]="s.primaryColor"
+        >
+          {{ s.name }}
+        </h1>
+        <div
+          class="mt-15 max-w-md text-[20px] leading-6.25 text-dark max-md:mt-7.5 max-md:text-[16px]"
+        >
+          <p>{{ description }}</p>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <div class="py-25"><p>Stufe nicht gefunden.</p></div>
+  }
+</div>

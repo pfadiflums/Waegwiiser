@@ -1,6 +1,7 @@
-import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
+import { createRoute, z } from '@hono/zod-openapi';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
+import { createRouter } from '../http.ts';
 
 const Health = z.object({ ok: z.boolean(), db: z.boolean() }).openapi('Health');
 
@@ -22,7 +23,7 @@ const route = createRoute({
 });
 
 export function healthRoutes(db: Db) {
-  return new OpenAPIHono().openapi(route, (c) => {
+  return createRouter().openapi(route, (c) => {
     try {
       db.get(sql`select 1`);
       return c.json({ ok: true, db: true }, 200);

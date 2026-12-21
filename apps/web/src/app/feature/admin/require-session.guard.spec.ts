@@ -30,7 +30,13 @@ describe('requireSession', () => {
   const url = (result: boolean | UrlTree) => TestBed.inject(Router).serializeUrl(result as UrlTree);
 
   it('lets a logged-in user through and stores the user', async () => {
-    const me: Me = { id: '1', name: 'Fuchs', email: 'fuchs@example.ch', role: 'leader' };
+    const me: Me = {
+      id: '1',
+      name: 'Fuchs',
+      email: 'fuchs@example.ch',
+      role: 'leader',
+      stufen: [{ slug: 'woelfe', name: 'Wolfsstufe' }],
+    };
     get.and.resolveTo(Response.json(me));
     expect(await run()).toBeTrue();
     expect(get).toHaveBeenCalled();

@@ -1,6 +1,10 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
 import { openDb } from '../src/db/client.ts';
+import { DEV_ADMIN_EMAIL, devLeaderEmail, seedDevUsers } from '../src/users.ts';
 
 export const WEB_ORIGIN = 'https://st-justus.ch';
 export const API_ORIGIN = 'http://localhost:3000';
@@ -11,6 +15,7 @@ export function testEnv(overrides: Record<string, string | undefined> = {}) {
     WEB_ORIGIN,
     API_ORIGIN,
     BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-123',
+    UPLOADS_DIR: mkdtempSync(join(tmpdir(), 'waegwiiser-uploads-')),
     ...overrides,
   };
 }
@@ -44,3 +49,36 @@ export function cookiesFrom(res: Response, previous = '') {
 export function count(db: ReturnType<typeof openDb>, table: string) {
   return (db.$client.prepare(`select count(*) as n from "${table}"`).get() as { n: number }).n;
 }
+
+/** App with the dev login on, so tests can log in as any seeded user without MiData. */
+export function setupWithUsers() {
+  const ctx = setup({ NODE_ENV: 'development', DEV_LOGIN: 'true' });
+  seedDevUsers(ctx.db);
+  const sessions = new Map<string, string>();
+  const loginAs = async (email: string) => {
+    const cached = sessions.get(email);
+    if (cached) return cached;
+    const res = await ctx.request('/api/auth/dev/login', {
+      method: 'POST',
+      headers: { origin: WEB_ORIGIN, 'content-type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    if (res.status !== 200) throw new Error(`dev login as ${email} failed: ${res.status}`);
+    const cookie = cookiesFrom(res);
+    sessions.set(email, cookie);
+    return cookie;
+  };
+  /** A request as `who` (an e-mail, or null for anonymous), with the web's Origin. */
+  const as = async (who: string | null, path: string, init: RequestInit = {}) => {
+    const headers = new Headers(init.headers);
+    headers.set('origin', WEB_ORIGIN);
+    if (who) headers.set('cookie', await loginAs(who));
+    if (typeof init.body === 'string') headers.set('content-type', 'application/json');
+    return ctx.request(path, { ...init, headers });
+  };
+  return { ...ctx, loginAs, as };
+}
+
+export const ADMIN = DEV_ADMIN_EMAIL;
+export const WOELFE = devLeaderEmail('woelfe');
+export const BIBER = devLeaderEmail('biber');

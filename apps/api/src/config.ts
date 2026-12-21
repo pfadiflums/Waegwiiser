@@ -1,3 +1,4 @@
+import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
 
 const optional = z
@@ -11,6 +12,8 @@ const schema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
     PORT: z.coerce.number().int().positive().default(3000),
     DATABASE_PATH: z.string().min(1).default('data/waegwiiser.db'),
+    // Default: `uploads` next to the database, i.e. /data/uploads in the container (backed up).
+    UPLOADS_DIR: optional,
     WEB_ORIGIN: z.url(),
     API_ORIGIN: z.url(),
     BETTER_AUTH_SECRET: z.string().min(32, 'must be at least 32 characters'),
@@ -61,6 +64,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     nodeEnv: c.NODE_ENV,
     port: c.PORT,
     databasePath: c.DATABASE_PATH,
+    uploadsDir: resolve(c.UPLOADS_DIR ?? join(dirname(c.DATABASE_PATH), 'uploads')),
     webOrigin: new URL(c.WEB_ORIGIN).origin,
     apiOrigin: new URL(c.API_ORIGIN).origin,
     authSecret: c.BETTER_AUTH_SECRET,

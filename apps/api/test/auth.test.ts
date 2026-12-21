@@ -133,6 +133,7 @@ describe('MiData login', () => {
       name: 'Fuchs',
       email: 'fuchs@example.ch',
       role: 'leader',
+      stufen: [],
     });
     const row = ctx.db.$client
       .prepare('select status, last_login_at from user where id = ?')

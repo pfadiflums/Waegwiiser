@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadConfig } from '../src/config.ts';
-import { seedDevAdmin } from '../src/users.ts';
+import { seedDevUsers } from '../src/users.ts';
 import { cookiesFrom, count, setup, testEnv, WEB_ORIGIN } from './helpers.ts';
 
 const devLogin = (ctx: ReturnType<typeof setup>) =>
@@ -39,7 +39,7 @@ test('without NODE_ENV the API behaves as production', () => {
 
 test('in production the dev login endpoint does not exist', async () => {
   const ctx = setup(production);
-  seedDevAdmin(ctx.db);
+  seedDevUsers(ctx.db);
   const res = await devLogin(ctx);
   assert.equal(res.status, 404);
   assert.equal(count(ctx.db, 'session'), 0);
@@ -47,14 +47,14 @@ test('in production the dev login endpoint does not exist', async () => {
 
 test('in development without the flag the dev login endpoint does not exist', async () => {
   const ctx = setup({ NODE_ENV: 'development' });
-  seedDevAdmin(ctx.db);
+  seedDevUsers(ctx.db);
   assert.equal((await devLogin(ctx)).status, 404);
   assert.equal(count(ctx.db, 'session'), 0);
 });
 
 test('with NODE_ENV=development and DEV_LOGIN=true the dev admin can log in', async () => {
   const ctx = setup({ NODE_ENV: 'development', DEV_LOGIN: 'true' });
-  seedDevAdmin(ctx.db);
+  seedDevUsers(ctx.db);
   const res = await devLogin(ctx);
   assert.equal(res.status, 200);
   const me = await ctx.request('/api/me', { headers: { cookie: cookiesFrom(res) } });

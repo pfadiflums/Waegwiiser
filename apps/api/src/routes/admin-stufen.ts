@@ -103,7 +103,9 @@ const putPhotoRoute = createRoute({
       content: {
         'multipart/form-data': {
           schema: z.object({
-            file: z.instanceof(File).openapi({ type: 'string', format: 'binary' }),
+            // Checked in the handler: z.instanceof(File) would type the field as Node's File
+            // in the web's RPC types, which a browser File does not satisfy.
+            file: z.any().openapi({ type: 'string', format: 'binary' }),
           }),
         },
       },
@@ -239,6 +241,9 @@ export function adminStufenRoutes({ config, db }: { config: Config; db: Db }) {
       const row = getLeiter(db, c.req.valid('param').id);
       authorize(u, { stufeId: row.stufeId });
       const { file } = c.req.valid('form');
+      if (!(file instanceof File)) {
+        fail(400, 'invalid_request', 'Bitte ein Foto auswählen.');
+      }
       if (file.size > MAX_PHOTO_BYTES) {
         fail(413, 'file_too_large', 'Das Foto ist zu gross (höchstens 5 MB).');
       }

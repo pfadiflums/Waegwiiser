@@ -146,3 +146,12 @@ test('/files serves only photo file names', async () => {
     assert.equal((await ctx.request(path)).status, 404, path);
   }
 });
+
+test('an upload without a file is refused', async () => {
+  const ctx = setupWithUsers();
+  const id = await leiter(ctx);
+  const form = new FormData();
+  form.append('file', 'not a file');
+  const res = await ctx.as(WOELFE, `/api/admin/leiter/${id}/photo`, { method: 'PUT', body: form });
+  assert.equal(res.status, 400);
+});

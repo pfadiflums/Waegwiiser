@@ -250,7 +250,7 @@ resource's Stufe), **admin**.
 | GET    | `/api/lager`                         | published Lager whose `endDate` ≥ today, ascending: `[{ slug, title, stufe?, startDate, endDate, cover? }]`        |
 | GET    | `/api/lager/:slug`                   | full Lager if published, else 404                                                                                  |
 | GET    | `/api/alben?stufe=`                  | `[{ title, date, url, stufe?, cover? }]`, newest first                                                             |
-| GET    | `/files/*`                           | uploaded images, served by Caddy (section 7)                                                                       |
+| GET    | `/files/*`                           | uploaded images, served by the API (section 7)                                                                     |
 
 ### Auth (Better Auth, mounted at `/api/auth/*`)
 
@@ -397,22 +397,24 @@ of the server's TZ) and the `.ics` output, which uses `TZID=Europe/Zurich` with 
 
 ## 7. File uploads
 
-- **Accepted:** `multipart/form-data`, one field `file`, at most 10 MB (Hono `bodyLimit`; Caddy
-  `request_body max_size 12MB` as an outer guard). The type is decided by sharp's metadata, not
+- **Accepted:** `multipart/form-data`, one field `file`, at most 5 MB (Hono `bodyLimit`; Caddy
+  `request_body max_size 10MB` as an outer guard). The admin UI re-encodes photos to a JPEG of
+  at most 2048 px in the browser first, so phone photos fit and HEIC never reaches the API. The type is decided by sharp's metadata, not
   the client's MIME type: JPEG, PNG, WebP only; `limitInputPixels` 40 MP. HEIC is rejected
   (prebuilt sharp can't decode it; iOS Safari normally converts to JPEG on upload, **Verify**
   with a real iPhone).
 - **Processing:** `rotate()` (applies EXIF orientation), then:
-  - Leiter photo: square crop, 600 and 300 px.
+  - Leiter photo: square crop (`position: 'attention'`), 640 and 320 px.
   - Lager and album cover: fit inside 1600 px wide, plus 800 px.
 
   Output WebP quality 80. sharp drops all metadata by default, which removes GPS data too.
 
 - **Storage:** `/data/uploads/<kind>/<uuid>-<width>.webp` on the API's volume; the row stores
   `<kind>/<uuid>`. Replacing or deleting a row deletes its files (best effort, logged on failure).
-- **Serving:** Caddy serves `/files/*` from the same directory with
-  `Cache-Control: public, max-age=31536000, immutable` (names never change). The API returns
-  ready-made `src`/`srcset` URLs.
+- **Serving (since phase 3):** the API serves `/files/leiter/<uuid>-<width>.webp` itself with
+  `Cache-Control: public, max-age=31536000, immutable` (names never change; anything else is
+  404). Simpler than a second volume in Caddy and enough for a few dozen photos; Caddy's
+  `encode` and the browser cache do the rest. The API returns ready-made `src`/`srcset` URLs.
 - **Backup:** `/data/uploads` is in the nightly off-server backup together with the database.
 
 ## 8. Deployment
@@ -422,7 +424,7 @@ of the server's TZ) and the `.ics` output, which uses `TZID=Europe/Zurich` with 
 | Service | Image                                                                                                              | Details                                                                                                                                                                                                                                            |
 | ------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `api`   | built from `apps/api/Dockerfile` (`node:24-slim`, glibc for the sharp and better-sqlite3 binaries, runs as `node`) | `env_file: .env`, volume `./data:/data`, `expose: 8787` (not published), healthcheck on `/api/health`, `restart: unless-stopped`, json-file logging with `max-size: 10m`, `max-file: 3`. Runs migrations at start, after a `VACUUM INTO` snapshot. |
-| `caddy` | `caddy:2`                                                                                                          | ports 80, 443, 443/udp; volumes `./Caddyfile`, `caddy_data`, `caddy_config`, `./data/uploads:/srv/files:ro`; same log limits                                                                                                                       |
+| `caddy` | `caddy:2`                                                                                                          | ports 80, 443, 443/udp; volumes `./Caddyfile`, `caddy_data`, `caddy_config`; same log limits                                                                                                                                                       |
 
 Deploys at first by `deploy.sh` on the VPS (`git pull`, `docker compose up -d --build`).
 Building images in GitHub Actions is a later improvement.
@@ -434,11 +436,6 @@ api.st-justus.ch {
 	encode zstd gzip
 	request_body {
 		max_size 12MB
-	}
-	handle_path /files/* {
-		root * /srv/files
-		header Cache-Control "public, max-age=31536000, immutable"
-		file_server
 	}
 	handle {
 		reverse_proxy api:8787
@@ -476,8 +473,7 @@ src/scripts/snapshot.ts` writes a consistent copy with `VACUUM INTO '/data/backu
 | `NODE_ENV`                                                                                     | `production`                                                       |
 | `PORT`                                                                                         | `3000`                                                             |
 | `DATABASE_PATH`                                                                                | `/data/waegwiiser.db`                                              |
-| `UPLOAD_DIR`                                                                                   | `/data/uploads`                                                    |
-| `PUBLIC_FILES_URL`                                                                             | `https://api.st-justus.ch/files`                                   |
+| `UPLOADS_DIR` (optional)                                                                       | default: `uploads` next to the database, i.e. `/data/uploads`      |
 | `WEB_ORIGIN`                                                                                   | `https://st-justus.ch` (CORS, trusted origin, redirect targets)    |
 | `API_ORIGIN`                                                                                   | `https://api.st-justus.ch` (Better Auth `baseURL`)                 |
 | `BETTER_AUTH_SECRET`                                                                           | 32+ random bytes                                                   |

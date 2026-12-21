@@ -117,8 +117,12 @@ wurde, bekommt „Du bist noch nicht freigeschaltet“.
 
 ```sh
 docker compose exec api node scripts/invite.ts \
-  --midata-id 12345 --email vorname.name@example.ch --name "Pfadiname" [--admin]
+  --midata-id 12345 --email vorname.name@example.ch --name "Pfadiname" \
+  [--stufe woelfe] [--stufe biber] [--admin]
 ```
+
+Einfacher geht es im Admin-Bereich unter „Benutzer“ (nur für Admins): einladen, Stufen
+ändern und den Zugang entziehen. Wer den Zugang verliert, ist sofort abgemeldet.
 
 Die MiData-ID ist die Zahl in der Profil-URL (`https://db.scout.ch/de/people/12345`).
 Beim ersten Login übernimmt die API Name und E-Mail aus MiData.

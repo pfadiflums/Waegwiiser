@@ -61,7 +61,8 @@ npm run dev
 
 Danach läuft die Website auf http://localhost:4200 und die API auf
 http://localhost:3000. Der Admin-Bereich ist unter http://localhost:4200/admin erreichbar;
-lokal gibt es dort einen „Dev-Login“ ohne MiData. Nur die Website: `npm start`.
+lokal gibt es dort einen „Dev-Login“ ohne MiData, wahlweise als Admin oder als Leitung einer
+Stufe (z. B. „Leitung Wolfsstufe“, darf nur die Wölfe bearbeiten). Nur die Website: `npm start`.
 
 Betrieb, Deployment und Backups der API beschreibt [RUNBOOK.md](RUNBOOK.md).
 
@@ -71,11 +72,12 @@ Betrieb, Deployment und Backups der API beschreibt [RUNBOOK.md](RUNBOOK.md).
 wird sie über `fileReplacements` durch `environment.development.ts` ersetzt.
 Die Struktur beider Dateien gibt `environment.interface.ts` vor.
 
-| Feld         | Bedeutung                                         |
-| ------------ | ------------------------------------------------- |
-| `production` | Schaltet das Konsolen-Banner in `main.ts` ab      |
-| `apiUrl`     | Adresse der API (`https://api.st-justus.ch`)      |
-| `devLogin`   | Zeigt den „Dev-Login“ (nur im Entwicklungs-Build) |
+| Feld           | Bedeutung                                                                   |
+| -------------- | --------------------------------------------------------------------------- |
+| `production`   | Schaltet das Konsolen-Banner in `main.ts` ab                                |
+| `apiUrl`       | Adresse der API (`https://api.st-justus.ch`)                                |
+| `devLogin`     | Zeigt den „Dev-Login“ (nur im Entwicklungs-Build)                           |
+| `stufenSource` | Stufenseiten aus den statischen Daten (`static`, Production) oder der `api` |
 
 ## Skripte
 
